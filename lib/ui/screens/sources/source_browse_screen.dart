@@ -7,6 +7,7 @@ import '../../../sources/source.dart';
 import '../../../state/source_providers.dart';
 import '../../router.dart';
 import '../../../state/browse_layout_provider.dart';
+import '../../../state/pinned_sources_provider.dart';
 import '../../widgets/browse_layout.dart';
 import '../../widgets/source_widgets.dart';
 import '../../widgets/cover_hero.dart';
@@ -40,6 +41,10 @@ class _SourceBrowseScreenState extends ConsumerState<SourceBrowseScreen> {
     super.initState();
     final genre = widget.genre;
     if (genre != null && genre.isNotEmpty) _applyGenre(genre);
+    // Catat sebagai sumber terakhir dipakai (provider tidak boleh diubah saat build).
+    Future.microtask(() {
+      if (mounted) ref.read(recentComicSourcesProvider.notifier).touch(widget.sourceId);
+    });
   }
 
   Future<void> _applyGenre(String genre) async {

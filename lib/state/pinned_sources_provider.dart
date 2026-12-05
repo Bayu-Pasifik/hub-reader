@@ -24,3 +24,25 @@ final pinnedComicSourcesProvider =
 
 final pinnedNovelSourcesProvider =
     NotifierProvider<PinnedSourcesNotifier, Set<String>>(() => PinnedSourcesNotifier('novels.pinned.v1'));
+
+/// Sumber yang terakhir dibuka (terbaru di depan), tampil di bagian "Terakhir dipakai".
+class RecentSourcesNotifier extends Notifier<List<String>> {
+  RecentSourcesNotifier(this._key);
+
+  static const maxEntries = 4;
+
+  final String _key;
+
+  @override
+  List<String> build() => ref.watch(sharedPreferencesProvider).getStringList(_key) ?? const [];
+
+  Future<void> touch(String id) async {
+    if (state.firstOrNull == id) return;
+    final next = [id, ...state.where((e) => e != id)].take(maxEntries).toList();
+    state = next;
+    await ref.read(sharedPreferencesProvider).setStringList(_key, next);
+  }
+}
+
+final recentComicSourcesProvider =
+    NotifierProvider<RecentSourcesNotifier, List<String>>(() => RecentSourcesNotifier('sources.recent.v1'));

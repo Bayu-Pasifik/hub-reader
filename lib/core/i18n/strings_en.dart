@@ -21,6 +21,7 @@ const Map<String, String> stringsEn = {
   'Cari pengaturan…': 'Search settings…',
   'Tidak ada pengaturan yang cocok': 'No matching settings',
   'Cari genre {name}': 'Search genre {name}',
+  'Terakhir dipakai': 'Recently used',
   'Disematkan': 'Pinned',
   'Sematkan': 'Pin',
   'Lepas sematan': 'Unpin',

@@ -47,6 +47,13 @@ const _languageNames = {
 
 /// Penanda kelompok "Disematkan" pada baris daftar (bukan kode bahasa).
 const _pinnedGroup = '_pinned';
+const _recentGroup = '_recent';
+
+/// Sumber rusak/mati ke bawah; sisanya (termasuk yang belum dicek) tetap di tempatnya supaya urutan stabil.
+int _problemRank(SourceHealth? h) => switch (h?.status) {
+      HealthStatus.dead || HealthStatus.broken => 1,
+      _ => 0,
+    };
 
 String languageName(String code) => tr(_languageNames[code] ?? code.toUpperCase());
 
@@ -87,6 +94,7 @@ class _SourcesScreenState extends ConsumerState<SourcesScreen> {
     final hideDead = ref.watch(hideDeadSourcesProvider);
     final run = ref.watch(healthRunProvider);
     final pinned = ref.watch(pinnedComicSourcesProvider);
+    final recent = ref.watch(recentComicSourcesProvider);
     final scheme = Theme.of(context).colorScheme;
 
     final visible = registry.sources
@@ -119,11 +127,24 @@ class _SourcesScreenState extends ConsumerState<SourcesScreen> {
       rows.add((lang: _pinnedGroup, count: pinnedRows.length));
       rows.addAll(pinnedRows);
     }
+    // Terakhir dipakai: tampil di bawah yang disematkan, urut paling baru. Disembunyikan saat mencari.
+    final recentRows = query.isEmpty
+        ? [
+            for (final id in recent)
+              for (final s in visible)
+                if (s.id == id && !pinned.contains(id) && s is! LocalSource) s,
+          ]
+        : const <MangaSource>[];
+    if (recentRows.isNotEmpty) {
+      rows.add((lang: _recentGroup, count: recentRows.length));
+      rows.addAll(recentRows);
+    }
+    final recentIds = {for (final s in recentRows) s.id};
     for (final l in languages) {
-      // Yang jalan di atas, yang mati di bawah; lalu urut nama.
-      final group = filtered.where((s) => s.lang == l && !pinned.contains(s.id)).toList()
+      // Urut nama (stabil: membuka sumber tidak memindahkannya); hanya yang rusak/mati ke bawah.
+      final group = filtered.where((s) => s.lang == l && !pinned.contains(s.id) && !recentIds.contains(s.id)).toList()
         ..sort((a, b) {
-          final r = healthRank(health[a.id]).compareTo(healthRank(health[b.id]));
+          final r = _problemRank(health[a.id]).compareTo(_problemRank(health[b.id]));
           return r != 0 ? r : a.name.toLowerCase().compareTo(b.name.toLowerCase());
         });
       if (group.isEmpty) continue;
@@ -240,7 +261,7 @@ class _SourcesScreenState extends ConsumerState<SourcesScreen> {
                     color: scheme.surfaceContainerHigh,
                     padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
                     child: Text(
-                      '${row.lang == _pinnedGroup ? tr('Disematkan') : languageName(row.lang)} · ${row.count}',
+                      '${row.lang == _pinnedGroup ? tr('Disematkan') : row.lang == _recentGroup ? tr('Terakhir dipakai') : languageName(row.lang)} · ${row.count}',
                       style: Theme.of(context).textTheme.titleSmall,
                     ),
                   );
