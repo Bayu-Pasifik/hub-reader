@@ -1,3 +1,4 @@
+import '../../widgets/menu_items.dart';
 import '../../theme/neo_brutal.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../core/net/image_cache.dart';
@@ -116,7 +117,7 @@ class _NovelSourcesScreenState extends ConsumerState<NovelSourcesScreen> {
                   value: 'check',
                   child: Text(selectedLang == null ? tr('Cek semua plugin') : trp('Cek plugin {lang}', {'lang': languageName(selectedLang)})),
                 ),
-              CheckedPopupMenuItem(
+              ToggleMenuItem(
                 value: 'hide',
                 checked: ref.read(novelHideBrokenProvider),
                 child: Text(tr('Sembunyikan yang rusak')),

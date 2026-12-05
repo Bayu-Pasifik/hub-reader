@@ -1,3 +1,4 @@
+import '../widgets/menu_items.dart';
 import 'package:flutter/material.dart';
 import '../../core/i18n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -206,7 +207,7 @@ class _UpdatesScreenState extends ConsumerState<UpdatesScreen> {
               if (v == 'rules') _rulesDialog();
             },
             itemBuilder: (_) => [
-              CheckedPopupMenuItem(
+              ToggleMenuItem(
                 value: 'auto',
                 checked: auto,
                 child: Text(tr('Cek otomatis saat aplikasi dibuka')),

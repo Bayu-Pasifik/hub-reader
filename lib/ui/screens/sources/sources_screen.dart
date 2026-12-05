@@ -1,3 +1,4 @@
+import '../../widgets/menu_items.dart';
 import '../../theme/neo_brutal.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -205,7 +206,7 @@ class _SourcesScreenState extends ConsumerState<SourcesScreen> {
                   ? PopupMenuItem(value: 'stop', child: Text(tr('Hentikan pengecekan')))
                   : PopupMenuItem(value: 'check', child: Text(trp('Cek {n} sumber', {'n': filtered.where((s) => s is! LocalSource).length}))),
               PopupMenuItem(value: 'import', child: Text(tr('Impor file (CBZ/ZIP/EPUB)'))),
-              CheckedPopupMenuItem(value: 'dead', checked: hideDead, child: Text(tr('Sembunyikan sumber mati'))),
+              ToggleMenuItem<String>(value: 'dead', checked: hideDead, child: Text(tr('Sembunyikan sumber mati'))),
             ],
           ),
         ],

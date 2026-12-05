@@ -1,3 +1,4 @@
+import '../../widgets/menu_items.dart';
 import '../../haptics.dart';
 import 'package:flutter/material.dart';
 import '../../widgets/series_info_widgets.dart';
@@ -354,7 +355,7 @@ class _SourceMangaScreenState extends ConsumerState<SourceMangaScreen> {
                 PopupMenuItem(value: 'track', child: Text(tr('Tracking'))),
                 PopupMenuItem(value: 'note', child: Text(tr('Catatan'))),
                 PopupMenuItem(value: 'edit', child: Text(tr('Ubah info'))),
-                CheckedPopupMenuItem(
+                ToggleMenuItem(
                   value: 'bookmarked',
                   checked: _onlyBookmarked,
                   child: Text(tr('Hanya bab ber-bookmark')),
