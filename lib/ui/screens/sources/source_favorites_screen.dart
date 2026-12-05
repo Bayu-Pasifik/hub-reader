@@ -16,6 +16,7 @@ import '../../../state/tracker_providers.dart' show trackLinksProvider;
 import '../../router.dart';
 import '../../widgets/category_sheet.dart' show askCategoryName;
 import '../../widgets/continue_reading.dart';
+import '../../widgets/cover_hero.dart';
 import '../../widgets/library_routing.dart';
 import '../../widgets/source_widgets.dart';
 import '../../widgets/state_views.dart';
@@ -327,7 +328,10 @@ class _FavoritesGrid extends ConsumerWidget {
         source: source,
         count: unread[item.key] ?? 0,
         display: layout.display,
-        onTap: () => context.push(source.detailLocation(item.url)),
+        onTap: () => context.push(
+          source.detailLocation(item.url),
+          extra: SeriesPreview(title: item.title, coverUrl: item.thumbnailUrl),
+        ),
         onLongPress: () => onLongPress(entry),
       );
     }
@@ -406,7 +410,7 @@ class _FavoriteTile extends StatelessWidget {
       return ListTile(
         onTap: onTap,
         onLongPress: onLongPress,
-        leading: SourceCover(url: item.thumbnailUrl, headers: source.imageHeaders, width: 48),
+        leading: SourceCover(url: item.thumbnailUrl, headers: source.imageHeaders, width: 48, heroTag: coverHeroTag(item.sourceId, item.url)),
         title: Text(item.title, maxLines: 2, overflow: TextOverflow.ellipsis),
         subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
         trailing: count > 0 ? _badge(theme) : null,
@@ -415,7 +419,7 @@ class _FavoriteTile extends StatelessWidget {
 
     final cover = Stack(
       children: [
-        SourceCover(url: item.thumbnailUrl, headers: source.imageHeaders),
+        SourceCover(url: item.thumbnailUrl, headers: source.imageHeaders, heroTag: coverHeroTag(item.sourceId, item.url)),
         if (count > 0) Positioned(top: 4, left: 4, child: _badge(theme)),
         if (display == LibraryDisplay.compact)
           Positioned(
