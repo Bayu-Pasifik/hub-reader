@@ -57,6 +57,9 @@ class AppSettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
+  static IconData _layoutIcon(BrowseLayout l) =>
+      l.display.isSingleColumn ? Icons.view_list_outlined : Icons.grid_view_outlined;
+
   static String _layoutSummary(BrowseLayout l) =>
       l.display.isSingleColumn || l.columns == 0 ? l.display.label : '${l.display.label} · ${l.columns} ${tr('kolom')}';
 
@@ -372,7 +375,7 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
             ),
           ),
           ListTile(
-            leading: const Icon(Icons.grid_view_outlined),
+            leading: Icon(_layoutIcon(ref.watch(comicBrowseLayoutProvider))),
             title: Text(tr('Tampilan jelajah komik')),
             subtitle: Text(_layoutSummary(ref.watch(comicBrowseLayoutProvider))),
             trailing: const Icon(Icons.chevron_right),
@@ -383,7 +386,7 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
             ),
           ),
           ListTile(
-            leading: const Icon(Icons.view_list_outlined),
+            leading: Icon(_layoutIcon(ref.watch(novelBrowseLayoutProvider))),
             title: Text(tr('Tampilan jelajah novel')),
             subtitle: Text(_layoutSummary(ref.watch(novelBrowseLayoutProvider))),
             trailing: const Icon(Icons.chevron_right),
