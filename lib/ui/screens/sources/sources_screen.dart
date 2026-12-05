@@ -357,6 +357,8 @@ class _SourceTile extends ConsumerWidget {
           IconButton(
             tooltip: pinned ? tr('Lepas sematan') : tr('Sematkan'),
             isSelected: pinned,
+            // Tanpa bingkai tebal: di daftar panjang tombol sematan tidak perlu menonjol.
+            style: IconButton.styleFrom(shape: const CircleBorder()),
             icon: const Icon(Icons.push_pin_outlined),
             selectedIcon: const Icon(Icons.push_pin),
             onPressed: () {
