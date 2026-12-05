@@ -126,7 +126,7 @@ class _NovelSourcesScreenState extends ConsumerState<NovelSourcesScreen> {
         ],
       ),
       body: manifest.when(
-        loading: () => const LoadingView(),
+        loading: () => const ListSkeleton(),
         error: (e, _) => SourceErrorView(
           error: e,
           onRetry: () => ref.read(novelManifestProvider.notifier).refresh(),

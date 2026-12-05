@@ -363,3 +363,86 @@ class _BrowseSkeletonState extends State<BrowseSkeleton> with SingleTickerProvid
     );
   }
 }
+
+/// Kerangka daftar baris (ikon + dua baris teks) yang berdenyut, pengganti
+/// spinner saat daftar sumber pertama kali dimuat. Tanpa denyut bila animasi dimatikan.
+class ListSkeleton extends StatefulWidget {
+  const ListSkeleton({super.key, this.rows = 9});
+
+  final int rows;
+
+  @override
+  State<ListSkeleton> createState() => _ListSkeletonState();
+}
+
+class _ListSkeletonState extends State<ListSkeleton> with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pulse.stop();
+    } else if (!_pulse.isAnimating) {
+      _pulse.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      label: tr('Memuat…'),
+      child: ExcludeSemantics(
+        child: ListView.builder(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          itemCount: widget.rows,
+          itemBuilder: (_, i) => AnimatedBuilder(
+            animation: _pulse,
+            builder: (_, __) {
+              final color = Color.lerp(scheme.surfaceContainerHighest, scheme.surfaceContainerHigh, _pulse.value)!;
+              Widget bar(double w, double h) => Container(
+                    height: h,
+                    width: w,
+                    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)),
+                  );
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(8)),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          bar(120.0 + (i % 3) * 36, 14),
+                          const SizedBox(height: 8),
+                          bar(180.0 + (i % 2) * 40, 11),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
