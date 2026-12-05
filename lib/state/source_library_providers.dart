@@ -537,3 +537,42 @@ class SourceProgressNotifier extends Notifier<Map<String, Map<String, SourceChap
 final sourceSeriesProgressProvider = Provider.autoDispose.family<Map<String, SourceChapterProgress>, SourceItemKey>(
   (ref, k) => ref.watch(sourceProgressProvider.select((all) => all[_key(k)] ?? const {})),
 );
+
+/// Salinan [LibraryView] dengan sebagian bidang diganti (record tidak punya copyWith).
+LibraryView copyLibraryView(
+  LibraryView v, {
+  LibraryKind? kind,
+  bool? unreadOnly,
+  bool? downloadedOnly,
+  bool? startedOnly,
+  bool? unstartedOnly,
+  bool? trackedOnly,
+  String? trackStatus,
+  String? tag,
+}) =>
+    (
+      sort: v.sort,
+      reversed: v.reversed,
+      kind: kind ?? v.kind,
+      unreadOnly: unreadOnly ?? v.unreadOnly,
+      downloadedOnly: downloadedOnly ?? v.downloadedOnly,
+      startedOnly: startedOnly ?? v.startedOnly,
+      unstartedOnly: unstartedOnly ?? v.unstartedOnly,
+      trackedOnly: trackedOnly ?? v.trackedOnly,
+      trackStatus: trackStatus ?? v.trackStatus,
+      tag: tag ?? v.tag,
+    );
+
+/// Filter yang sedang aktif di [v] sebagai chip: label dan tampilan setelah
+/// filter itu dilepas (urutan tidak dihitung sebagai filter).
+List<({String label, LibraryView cleared})> libraryActiveFilters(LibraryView v) => [
+      if (v.kind != LibraryKind.all) (label: v.kind.label, cleared: copyLibraryView(v, kind: LibraryKind.all)),
+      if (v.unreadOnly) (label: tr('Ada bab baru'), cleared: copyLibraryView(v, unreadOnly: false)),
+      if (v.startedOnly) (label: tr('Sudah mulai'), cleared: copyLibraryView(v, startedOnly: false)),
+      if (v.unstartedOnly) (label: tr('Belum mulai'), cleared: copyLibraryView(v, unstartedOnly: false)),
+      if (v.downloadedOnly) (label: tr('Sudah diunduh'), cleared: copyLibraryView(v, downloadedOnly: false)),
+      if (v.trackedOnly) (label: tr('Ada tracker'), cleared: copyLibraryView(v, trackedOnly: false)),
+      if (v.trackStatus.isNotEmpty)
+        (label: trp('Tracker: {s}', {'s': v.trackStatus}), cleared: copyLibraryView(v, trackStatus: '')),
+      if (v.tag.isNotEmpty) (label: trp('Tag: {t}', {'t': v.tag}), cleared: copyLibraryView(v, tag: '')),
+    ];

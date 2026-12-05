@@ -1,3 +1,4 @@
+import '../../widgets/library_filter_bar.dart';
 import '../../haptics.dart';
 import 'dart:math' show Random, max;
 
@@ -261,6 +262,14 @@ class _SourceFavoritesScreenState extends ConsumerState<SourceFavoritesScreen> {
           children: [
             // Tersembunyi saat mencari supaya hasil pencarian tidak terdorong.
             if (!_searching) const ContinueReadingStrip(),
+            // Filter aktif sebagai chip yang bisa dilepas satu per satu.
+            Builder(builder: (context) {
+              final c = DefaultTabController.of(context);
+              return AnimatedBuilder(
+                animation: c,
+                builder: (_, __) => LibraryFilterBar(category: tabs[c.index.clamp(0, tabs.length - 1)]),
+              );
+            }),
             Expanded(
               child: favorites.isEmpty
                   ? EmptyView(
