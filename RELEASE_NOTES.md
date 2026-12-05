@@ -1,27 +1,30 @@
-## Hub Reader v3.5.0
+## Hub Reader v3.6.0
 
 ### Baru
-- Daftar bab di dalam reader: pindah ke bab mana pun tanpa keluar dari reader.
-- Pengaturan "Lanjut bab otomatis" di reader komik: tarik/geser melewati akhir bab untuk lanjut, seperti di novel. Bisa dimatikan bila ingin pindah bab hanya lewat tombol.
+- Pembaruan jadi tab sendiri di bilah bawah, lengkap dengan lencana jumlah bab baru.
+- Bab novel yang dijaga verifikasi Turnstile bisa dibaca lewat WebView: jendela tetap terbuka untuk mengambil beberapa bab, tab Web dipilih otomatis, dan cookie verifikasi disimpan supaya bab berikutnya lolos. WTR-LAB kini memakai terjemahan Web secara default.
+- Daftar sumber Komik punya grup "Terakhir dipakai" dan urutan yang stabil, tidak bergeser saat sumber dibuka.
+- Daftar sumber Komik dan Novel mengikuti bahasa perangkat secara default; pilihan "Semua" tetap tersimpan.
+- Pencarian global komik menyimpan pencarian terakhir sebagai jalan pintas, dan kolom kosong kembali ke keadaan awal.
+- Tab Novel menampilkan kerangka daftar saat memuat.
 
 ### Perubahan tampilan dan pengalaman pakai (UI/UX)
-- Reader komik: ikon daftar baru di bilah atas, di sebelah bookmark.
-- Penghitung bab di bilah bawah ("242/243" di komik, "Bab n dari total" di novel) sekarang tombol yang bisa diketuk untuk membuka daftar bab. Di novel tombol ini diberi ikon daftar.
-- Daftar bab muncul sebagai lembar bawah setinggi 75% layar, berisi judul seri dan jumlah bab.
-- Daftar langsung menggulir ke bab yang sedang dibaca; bab itu disorot dengan ikon buku dan teks tebal.
-- Bab yang sudah selesai dibaca diberi tanda centang dan teks diredupkan; bab ber-bookmark diberi ikon bookmark.
-- Kolom "Cari bab" muncul otomatis bila bab lebih dari 12.
-- Mengetuk bab langsung berpindah dan menutup lembar; mengetuk bab yang sedang dibaca hanya menutup lembar.
-- Reader komik mode webtoon: saat ditarik melewati akhir bab muncul bilah progres di tepi bawah layar sebagai tanda tarikan menuju bab berikutnya.
-- Reader komik mode per halaman: geser melewati halaman terakhir pindah ke bab berikutnya; bila fitur dimatikan, kartu "Lanjut ke bab berikutnya" tetap di tempat sampai tombolnya diketuk.
-- Sakelar "Lanjut bab otomatis" ada di lembar Pengaturan baca (dekat zoom ketuk dua kali dan pra-muat halaman), lengkap dengan keterangan singkat.
-- Semua teks baru tersedia dalam bahasa Indonesia dan Inggris.
+- Favorit: sheet filter punya header tetap dengan "Reset filter" dan jumlah filter aktif, bagian berjudul (Mode tampilan, Jenis, Status, Tracker, Tag, Urutkan), serta jarak seragam. Toolbar dirampingkan; aksi acak dan riwayat pindah ke menu.
+- Daftar sumber: baris datar yang lebih ringkas, domain tidak lagi terpotong, label hanya muncul bila ada masalah, tombol sematkan tanpa bingkai tebal, dan header grup Novel berupa pita berlatar penuh seperti Komik. Sumber "Pernah dibuka" tidak diulang di grup bahasa.
+- Sheet filter jelajah punya Reset yang nonaktif saat kosong dan tombol Terapkan lebar dengan jumlah filter.
+- Item menu bercentang rata kiri seperti item lain, centang di kanan.
+- Judul bilah atas lebih besar dan tegas. Judul detail komik dan novel baru muncul setelah header tergulir. Tombol "Mulai baca" menyingkir saat daftar bab digulir turun.
+- Pembaca komik: posisi bab jelas ("Bab 182/182" dengan ikon daftar).
+- Pengaturan: deskripsi dipersingkat, ikon "Tampilan jelajah" mengikuti pilihan grid atau daftar. Cadangan lebih lega dan ringkas, kartu Impor Mihon punya ruang, dan centang animasi sukses terlihat jelas.
+- Onboarding: isi di tengah layar, tombol Lanjut selebar layar dengan indikator halaman.
+- Baris chip bahasa memudar di tepi kanan sebagai petunjuk bisa digeser. Ikon tab Komik memakai koleksi buku.
+- Baris penulis di detail novel dirapikan jadi satu baris.
+- Semua teks baru tersedia dalam bahasa Indonesia dan Inggris. Diperiksa di mode gelap, font 1,6×, dan landscape.
 
 ### Perbaikan
-- Keyboard tidak lagi muncul sendiri di jelajah komik/novel setelah memilih genre lalu kembali dari detail.
-- List sumber tidak lagi macet di skeleton tanpa akhir; bila situs menggantung muncul pesan timeout dengan tombol coba lagi.
-- Search global komik bisa dibatalkan, dan sumber yang gagal karena sinyal lemot dicoba ulang otomatis (juga bisa diulang per sumber). Search global novel ikut dicoba ulang otomatis.
-- Batas waktu situs diperlonggar agar jaringan lambat tetap mendapat hasil.
+- Tombol "Coba lagi" di layar error menampilkan loading, tidak lagi terlihat membeku.
+- Error Turnstile di bab novel tampil sebagai pesan yang jelas, bukan error mentah.
+- Bilah atas pembaca novel muat di ponsel.
 
 ### Catatan
 - Pasang APK yang sesuai ABI HP (arm64-v8a untuk kebanyakan HP).

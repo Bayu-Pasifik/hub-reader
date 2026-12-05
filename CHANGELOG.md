@@ -7,6 +7,25 @@ Semua perubahan penting pada Hub Reader dicatat di sini. Format mengikuti
 
 ## [Belum dirilis]
 
+## [3.6.0] - 2026-12-05
+
+### Ditambahkan
+- Tab Pembaruan sendiri dengan lencana bab baru.
+- Bab novel berverifikasi Turnstile bisa dibaca lewat WebView (jendela tetap terbuka, cookie disimpan); WTR-LAB default terjemahan Web.
+- Grup "Terakhir dipakai" dan urutan stabil di daftar sumber Komik; daftar sumber default ke bahasa perangkat.
+- Pencarian terakhir di pencarian global komik; kerangka daftar saat Novel memuat.
+
+### Diubah (UI/UX)
+- Sheet filter Favorit: header tetap dengan Reset filter, bagian berjudul, jarak seragam; toolbar dirampingkan.
+- Daftar sumber lebih ringkas; header grup Novel seperti Komik; sumber "Pernah dibuka" tidak diulang.
+- Sheet filter jelajah: Reset dan Terapkan dengan jumlah filter; item menu bercentang rata kiri.
+- Judul bilah atas lebih tegas; judul detail muncul setelah header tergulir; tombol "Mulai baca" menyingkir saat menggulir.
+- Pengaturan dan Cadangan: deskripsi lebih singkat, kartu lebih lega, ikon tampilan jelajah mengikuti pilihan.
+- Onboarding, label posisi bab pembaca komik, dan baris penulis detail novel dirapikan.
+
+### Diperbaiki
+- Tombol "Coba lagi" menampilkan loading; error Turnstile tampil sebagai pesan jelas; bilah atas pembaca novel muat di ponsel.
+
 ## [3.5.0] - 2026-11-21
 
 ### Ditambahkan
