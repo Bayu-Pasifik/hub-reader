@@ -420,14 +420,14 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
           SwitchListTile(
             secondary: const Icon(Icons.screenshot_monitor_outlined),
             title: Text(tr('Blokir screenshot')),
-            subtitle: Text(tr('Layar tidak bisa di-screenshot atau direkam, dan pratinjau di aplikasi terbaru dikosongkan')),
+            subtitle: Text(tr('Cegah screenshot, rekam layar, dan pratinjau aplikasi terbaru')),
             value: s.secureScreen,
             onChanged: (v) => n.update((x) => x.copyWith(secureScreen: v)),
           ),
           SwitchListTile(
             secondary: const Icon(Icons.translate),
             title: Text(tr('Kamus & terjemah online')),
-            subtitle: Text(tr('Teks pilihan di pembaca novel dikirim ke MyMemory dan dictionaryapi.dev')),
+            subtitle: Text(tr('Teks pilihan dikirim ke MyMemory dan dictionaryapi.dev')),
             value: s.lookupConsent,
             onChanged: (v) => n.update((x) => x.copyWith(lookupConsent: v)),
           ),
@@ -443,7 +443,7 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
           SwitchListTile(
             secondary: const Icon(Icons.auto_delete_outlined),
             title: Text(tr('Hapus unduhan yang sudah dibaca')),
-            subtitle: Text(tr('Bab yang selesai dibaca dihapus otomatis agar penyimpanan tidak penuh')),
+            subtitle: Text(tr('Hapus otomatis bab yang selesai dibaca')),
             value: s.autoDeleteRead,
             onChanged: (v) async {
               await n.update((x) => x.copyWith(autoDeleteRead: v));
@@ -453,14 +453,14 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
           SwitchListTile(
             secondary: const Icon(Icons.download_for_offline_outlined),
             title: Text(tr('Unduh otomatis bab baru')),
-            subtitle: Text(tr('Bab baru dari favorit diunduh otomatis saat cek pembaruan (maks. 20 per cek)')),
+            subtitle: Text(tr('Unduh bab baru favorit saat cek pembaruan (maks. 20)')),
             value: s.autoDownloadNew,
             onChanged: (v) => n.update((x) => x.copyWith(autoDownloadNew: v)),
           ),
           ListTile(
             leading: const Icon(Icons.download_for_offline),
             title: Text(tr('Unduh bab berikutnya saat membaca')),
-            subtitle: Text(tr('Komik favorit: bab di depan bab yang dibuka diunduh otomatis')),
+            subtitle: Text(tr('Unduh otomatis bab berikutnya (komik favorit)')),
             trailing: DropdownButton<int>(
               value: downloadAheadChoices.contains(s.downloadAhead) ? s.downloadAhead : 0,
               underline: const SizedBox.shrink(),
@@ -474,7 +474,7 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
           SwitchListTile(
             secondary: const Icon(Icons.wifi),
             title: Text(tr('Unduh hanya lewat Wi-Fi')),
-            subtitle: Text(tr('Antrean menunggu sampai tersambung Wi-Fi (bukan data seluler)')),
+            subtitle: Text(tr('Antrean menunggu sampai tersambung Wi-Fi')),
             value: s.downloadWifiOnly,
             onChanged: (v) => n.update((x) => x.copyWith(downloadWifiOnly: v)),
           ),
@@ -494,7 +494,7 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
           ListTile(
             leading: const Icon(Icons.shield_outlined),
             title: Text(tr('DNS over HTTPS (DoH)')),
-            subtitle: Text(tr('Opsional. Nyalakan bila situs diblokir provider internet (tanpa VPN)')),
+            subtitle: Text(tr('Nyalakan bila situs diblokir provider internet')),
             trailing: DropdownButton<DohProvider>(
               value: ref.watch(dohProviderProvider),
               items: [for (final d in DohProvider.values) DropdownMenuItem(value: d, child: Text(d.label))],
