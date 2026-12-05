@@ -346,6 +346,7 @@ const Map<String, String> stringsEn = {
   'Antrean menunggu sampai tersambung Wi-Fi': 'Queue waits until Wi-Fi is connected',
   'Nyalakan bila situs diblokir provider internet': 'Turn on if your ISP blocks sites',
   'Muat lagi': 'Load more',
+  'Bab {i}/{n}': 'Ch. {i}/{n}',
   'Terapkan ({n})': 'Apply ({n})',
   'Cari komik…': 'Search comics…',
   'Cari novel…': 'Search novels…',

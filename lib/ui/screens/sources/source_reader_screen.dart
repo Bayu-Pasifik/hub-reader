@@ -253,9 +253,10 @@ class _SourceReaderScreenState extends ConsumerState<SourceReaderScreen> {
                     label: Text(tr('Sebelumnya')),
                   ),
                   const Spacer(),
-                  TextButton(
+                  TextButton.icon(
                     onPressed: () => _showChapterList(chapters, manga?.title),
-                    child: Text('${chapters.length - index}/${chapters.length}'),
+                    icon: const Icon(Icons.format_list_bulleted, size: 18),
+                    label: Text(trp('Bab {i}/{n}', {'i': chapters.length - index, 'n': chapters.length})),
                   ),
                   const Spacer(),
                   TextButton(
