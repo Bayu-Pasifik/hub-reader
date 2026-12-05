@@ -75,10 +75,12 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
 
     void select(int index) {
       if (index != shell.currentIndex) Haptics.tick();
+      // Membuka tab Pembaruan = bab baru dianggap sudah dilihat (lencana hilang).
+      if (widget.tabs[index].path == '/updates') ref.read(libraryUpdatesProvider.notifier).markSeen();
       shell.goBranch(index, initialLocation: index == shell.currentIndex);
     }
     Widget icon(ShellTab tab) => Badge(
-          isLabelVisible: tab.path == '/favorites' && unseen > 0,
+          isLabelVisible: tab.path == '/updates' && unseen > 0,
           label: Text('$unseen'),
           child: Icon(tab.icon),
         );

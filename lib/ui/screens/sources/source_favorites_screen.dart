@@ -178,8 +178,6 @@ class _SourceFavoritesScreenState extends ConsumerState<SourceFavoritesScreen> {
     final view = ref.watch(libraryViewProvider);
     final unread = _unreadCounts();
     final lastRead = {for (final h in ref.watch(sourceHistoryProvider)) h.item.key: h.readAt};
-    final unseen = ref.watch(libraryUpdatesProvider.select((s) => s.unseen));
-    final checking = ref.watch(libraryUpdatesProvider.select((s) => s.checking));
     final downloaded = {for (final c in ref.watch(downloadIndexProvider).values) c.mangaKey};
     final extras = _extras();
     final categoryViews = ref.watch(libraryCategoryViewsProvider);
@@ -214,17 +212,6 @@ class _SourceFavoritesScreenState extends ConsumerState<SourceFavoritesScreen> {
                 icon: Badge(isLabelVisible: filtered, smallSize: 8, child: const Icon(Icons.filter_list)),
                 onPressed: () => _openFilter(tabs[DefaultTabController.of(context).index.clamp(0, tabs.length - 1)]),
               ),
-            ),
-            IconButton(
-              tooltip: tr('Pembaruan'),
-              icon: Badge(
-                isLabelVisible: unseen > 0,
-                label: Text('$unseen'),
-                child: checking
-                    ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.update),
-              ),
-              onPressed: () => context.push('/updates'),
             ),
             Builder(
               builder: (context) => PopupMenuButton<String>(

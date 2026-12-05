@@ -94,12 +94,14 @@ final routerProvider = Provider<GoRouter>((ref) {
     const ShellTab('/sources', Icons.collections_bookmark_outlined, Icons.collections_bookmark, 'Komik'),
     const ShellTab('/novels', Icons.menu_book_outlined, Icons.menu_book, 'Novel'),
     const ShellTab('/favorites', Icons.favorite_outline, Icons.favorite, 'Favorit'),
+    const ShellTab('/updates', Icons.notifications_none, Icons.notifications, 'Pembaruan'),
     const ShellTab('/settings', Icons.settings_outlined, Icons.settings, 'Pengaturan'),
   ];
 
   Widget tabScreen(String path) => switch (path) {
         '/favorites' => const SourceFavoritesScreen(),
         '/novels' => const NovelSourcesScreen(),
+        '/updates' => const UpdatesScreen(),
         '/settings' => const AppSettingsScreen(),
         _ => const SourcesScreen(),
       };
@@ -171,11 +173,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/stats',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, __) => const StatsScreen(),
-      ),
-      GoRoute(
-        path: '/updates',
-        parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, __) => const UpdatesScreen(),
       ),
       GoRoute(
         path: '/downloads',
