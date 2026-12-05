@@ -312,7 +312,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
             onRetry: () => ref.invalidate(sourceFiltersProvider(widget.sourceId)),
           ),
           data: (list) => list.isEmpty
-              ? EmptyView(compact: true, title: tr('Sumber ini tidak punya filter'))
+              ? SizedBox(height: 200, child: EmptyView(compact: true, title: tr('Sumber ini tidak punya filter')))
               : Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -357,14 +357,16 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                       child: Row(
                         children: [
-                          TextButton(
-                            onPressed: () => setState(() => _values = FilterValues.empty),
+                          OutlinedButton(
+                            onPressed: _values.isEmpty ? null : () => setState(() => _values = FilterValues.empty),
                             child: Text(tr('Reset')),
                           ),
-                          const Spacer(),
-                          FilledButton(
-                            onPressed: () => Navigator.pop(context, _values),
-                            child: Text(tr('Terapkan')),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: FilledButton(
+                              onPressed: () => Navigator.pop(context, _values),
+                              child: Text(_values.isEmpty ? tr('Terapkan') : trp('Terapkan ({n})', {'n': _values.activeCount})),
+                            ),
                           ),
                         ],
                       ),

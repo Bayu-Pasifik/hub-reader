@@ -339,6 +339,7 @@ const Map<String, String> stringsEn = {
   'Cari di server': 'Search on server',
   'Katalog kosong': 'Catalog is empty',
   'Muat lagi': 'Load more',
+  'Terapkan ({n})': 'Apply ({n})',
   'Cari komik…': 'Search comics…',
   'Cari novel…': 'Search novels…',
   'Cari komik di semua sumber…': 'Search comics in all sources…',
