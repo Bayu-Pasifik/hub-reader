@@ -514,130 +514,164 @@ class _ViewSheet extends ConsumerWidget {
     final layout = ref.watch(libraryLayoutProvider);
     final layoutNotifier = ref.read(libraryLayoutProvider.notifier);
     final theme = Theme.of(context);
+    final activeFilters = [
+      view.kind != LibraryKind.all,
+      view.unreadOnly,
+      view.startedOnly,
+      view.unstartedOnly,
+      view.trackedOnly,
+      view.trackStatus.isNotEmpty,
+      view.tag.isNotEmpty,
+      view.downloadedOnly,
+    ].where((e) => e).length;
+    Widget section(String title) => Padding(
+          padding: const EdgeInsets.only(top: 20, bottom: 6),
+          child: Text(title, style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary)),
+        );
+    Widget toggle(String title, bool value, ValueChanged<bool> onChanged) => SwitchListTile(
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          title: Text(title),
+          value: value,
+          onChanged: onChanged,
+        );
     return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (cat != null)
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(trp('Khusus kategori "{c}"', {'c': cat})),
-                subtitle: Text(perCategory ? tr('Urutan & filter disimpan untuk kategori ini') : tr('Mengikuti tampilan umum')),
-                // Mulai dari tampilan yang sedang berlaku, supaya tidak berubah tiba-tiba.
-                value: perCategory,
-                onChanged: (on) => catN.set(cat, on ? global : null),
-              ),
-            Text(tr('Mode tampilan'), style: theme.textTheme.titleSmall),
-            const SizedBox(height: 6),
-            Wrap(spacing: 6, runSpacing: 6, children: [
-              for (final d in LibraryDisplay.values)
-                ChoiceChip(
-                  label: Text(tr(d.label)),
-                  selected: layout.display == d,
-                  onSelected: (_) => layoutNotifier.set(display: d),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header tetap di atas: judul + Reset filter, tidak ikut tergulung.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    activeFilters == 0 ? tr('Filter & tampilan') : trp('Filter & tampilan ({n})', {'n': activeFilters}),
+                    style: theme.textTheme.titleMedium,
+                  ),
                 ),
-            ]),
-            if (layout.display != LibraryDisplay.list) ...[
-              const SizedBox(height: 8),
-              Text(
-                layout.columns == 0 ? tr('Kolom: otomatis') : '${tr('Kolom')}: ${layout.columns}',
-                style: theme.textTheme.bodyMedium,
-              ),
-              Slider(
-                value: layout.columns.toDouble(),
-                min: 0,
-                max: LibraryLayoutNotifier.maxColumns.toDouble(),
-                divisions: LibraryLayoutNotifier.maxColumns,
-                label: layout.columns == 0 ? tr('Otomatis') : '${layout.columns}',
-                onChanged: (v) => layoutNotifier.set(columns: v.round()),
-              ),
-            ],
-            const SizedBox(height: 8),
-            Text(tr('Jenis'), style: theme.textTheme.titleSmall),
-            const SizedBox(height: 6),
-            Wrap(spacing: 6, runSpacing: 6, children: [
-              for (final k in LibraryKind.values)
-                ChoiceChip(label: Text(k.label), selected: view.kind == k, onSelected: (_) => setView(kind: k)),
-            ]),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(tr('Hanya yang ada bab baru belum dibaca')),
-              value: view.unreadOnly,
-              onChanged: (v) => setView(unreadOnly: v),
+                TextButton(
+                  onPressed: activeFilters == 0
+                      ? null
+                      : () => setView(
+                            kind: LibraryKind.all,
+                            unreadOnly: false,
+                            startedOnly: false,
+                            unstartedOnly: false,
+                            trackedOnly: false,
+                            trackStatus: '',
+                            tag: '',
+                            downloadedOnly: false,
+                          ),
+                  child: Text(tr('Reset filter')),
+                ),
+              ],
             ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(tr('Hanya yang sudah mulai dibaca')),
-              value: view.startedOnly,
-              // Saling meniadakan dengan "belum mulai dibaca".
-              onChanged: (v) => setView(startedOnly: v, unstartedOnly: v ? false : null),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(tr('Hanya yang belum mulai dibaca')),
-              value: view.unstartedOnly,
-              onChanged: (v) => setView(unstartedOnly: v, startedOnly: v ? false : null),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(tr('Hanya yang terhubung tracker')),
-              value: view.trackedOnly,
-              // Memilih status otomatis menyiratkan "terhubung tracker".
-              onChanged: (v) => setView(trackedOnly: v, trackStatus: v ? null : ''),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Wrap(spacing: 6, runSpacing: 6, children: [
-                for (final s in TrackStatus.values)
-                  FilterChip(
-                    label: Text(s.label),
-                    selected: view.trackStatus == s.name,
-                    onSelected: (on) => setView(trackStatus: on ? s.name : ''),
-                  ),
-              ]),
-            ),
-            if (allTags.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(tr('Tag'), style: theme.textTheme.titleSmall),
-              const SizedBox(height: 6),
-              Wrap(spacing: 6, runSpacing: 6, children: [
-                for (final t in allTags)
-                  FilterChip(
-                    label: Text(t),
-                    selected: view.tag.toLowerCase() == t.toLowerCase(),
-                    onSelected: (on) => setView(tag: on ? t : ''),
-                  ),
-              ]),
-              const SizedBox(height: 4),
-            ],
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(tr('Hanya yang sudah diunduh')),
-              value: view.downloadedOnly,
-              onChanged: (v) => setView(downloadedOnly: v),
-            ),
-            Text(tr('Urutkan'), style: theme.textTheme.titleSmall),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(tr('Balik urutan')),
-              value: view.reversed,
-              onChanged: (v) => setView(reversed: v),
-            ),
-            RadioGroup<LibrarySort>(
-              groupValue: view.sort,
-              onChanged: (v) => setView(sort: v),
+          ),
+          const Divider(height: 1),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final s in LibrarySort.values)
-                    RadioListTile<LibrarySort>(contentPadding: EdgeInsets.zero, value: s, title: Text(s.label)),
+                  if (cat != null) ...[
+                    const SizedBox(height: 8),
+                    SwitchListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(trp('Khusus kategori "{c}"', {'c': cat})),
+                      subtitle: Text(perCategory ? tr('Urutan & filter disimpan untuk kategori ini') : tr('Mengikuti tampilan umum')),
+                      // Mulai dari tampilan yang sedang berlaku, supaya tidak berubah tiba-tiba.
+                      value: perCategory,
+                      onChanged: (on) => catN.set(cat, on ? global : null),
+                    ),
+                  ],
+                  section(tr('Mode tampilan')),
+                  Wrap(spacing: 6, runSpacing: 6, children: [
+                    for (final d in LibraryDisplay.values)
+                      ChoiceChip(
+                        label: Text(tr(d.label)),
+                        selected: layout.display == d,
+                        onSelected: (_) => layoutNotifier.set(display: d),
+                      ),
+                  ]),
+                  if (layout.display != LibraryDisplay.list) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      layout.columns == 0 ? tr('Kolom: otomatis') : '${tr('Kolom')}: ${layout.columns}',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                    Slider(
+                      value: layout.columns.toDouble(),
+                      min: 0,
+                      max: LibraryLayoutNotifier.maxColumns.toDouble(),
+                      divisions: LibraryLayoutNotifier.maxColumns,
+                      label: layout.columns == 0 ? tr('Otomatis') : '${layout.columns}',
+                      onChanged: (v) => layoutNotifier.set(columns: v.round()),
+                    ),
+                  ],
+                  section(tr('Jenis')),
+                  Wrap(spacing: 6, runSpacing: 6, children: [
+                    for (final k in LibraryKind.values)
+                      ChoiceChip(label: Text(k.label), selected: view.kind == k, onSelected: (_) => setView(kind: k)),
+                  ]),
+                  section(tr('Status')),
+                  toggle(tr('Hanya yang ada bab baru belum dibaca'), view.unreadOnly, (v) => setView(unreadOnly: v)),
+                  // Dua pilihan di bawah saling meniadakan.
+                  toggle(tr('Hanya yang sudah mulai dibaca'), view.startedOnly,
+                      (v) => setView(startedOnly: v, unstartedOnly: v ? false : null)),
+                  toggle(tr('Hanya yang belum mulai dibaca'), view.unstartedOnly,
+                      (v) => setView(unstartedOnly: v, startedOnly: v ? false : null)),
+                  toggle(tr('Hanya yang sudah diunduh'), view.downloadedOnly, (v) => setView(downloadedOnly: v)),
+                  section(tr('Tracker')),
+                  // Memilih status otomatis menyiratkan "terhubung tracker".
+                  toggle(tr('Hanya yang terhubung tracker'), view.trackedOnly,
+                      (v) => setView(trackedOnly: v, trackStatus: v ? null : '')),
+                  const SizedBox(height: 4),
+                  Wrap(spacing: 6, runSpacing: 6, children: [
+                    for (final s in TrackStatus.values)
+                      FilterChip(
+                        label: Text(s.label),
+                        selected: view.trackStatus == s.name,
+                        onSelected: (on) => setView(trackStatus: on ? s.name : ''),
+                      ),
+                  ]),
+                  if (allTags.isNotEmpty) ...[
+                    section(tr('Tag')),
+                    Wrap(spacing: 6, runSpacing: 6, children: [
+                      for (final t in allTags)
+                        FilterChip(
+                          label: Text(t),
+                          selected: view.tag.toLowerCase() == t.toLowerCase(),
+                          onSelected: (on) => setView(tag: on ? t : ''),
+                        ),
+                    ]),
+                  ],
+                  section(tr('Urutkan')),
+                  toggle(tr('Balik urutan'), view.reversed, (v) => setView(reversed: v)),
+                  RadioGroup<LibrarySort>(
+                    groupValue: view.sort,
+                    onChanged: (v) => setView(sort: v),
+                    child: Column(
+                      children: [
+                        for (final s in LibrarySort.values)
+                          RadioListTile<LibrarySort>(
+                            dense: true,
+                            visualDensity: VisualDensity.compact,
+                            contentPadding: EdgeInsets.zero,
+                            value: s,
+                            title: Text(s.label),
+                          ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
