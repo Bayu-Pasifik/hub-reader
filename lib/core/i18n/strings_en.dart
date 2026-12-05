@@ -370,6 +370,8 @@ const Map<String, String> stringsEn = {
   'Ketuk ikon hati di halaman detail seri untuk menyimpannya ke sini.': 'Tap the heart icon on a series page to save it here.',
   'Tidak ada favorit yang cocok': 'No matching favorites',
   'Urungkan': 'Undo',
+  'Sudah dibaca': 'Read',
+  'Belum dibaca': 'Unread',
   'Hapus kategori "{name}"?': 'Delete category "{name}"?',
   'Seri di dalamnya tidak dihapus, hanya dilepas dari kategori ini.': 'Series inside are not deleted, only removed from this category.',
   'Riwayat dihapus': 'History cleared',

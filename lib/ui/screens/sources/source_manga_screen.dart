@@ -1,3 +1,4 @@
+import '../../widgets/swipe_chapter.dart';
 import '../../widgets/menu_items.dart';
 import '../../haptics.dart';
 import 'package:material_ui/material_ui.dart';
@@ -167,6 +168,25 @@ class _SourceMangaScreenState extends ConsumerState<SourceMangaScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message), duration: const Duration(seconds: 2)));
+  }
+
+  /// Geser bab: balik status dibaca, dengan Urungkan di snackbar.
+  Future<void> _toggleRead(SourceChapter chapter, bool done) async {
+    final notifier = ref.read(sourceProgressProvider.notifier);
+    await notifier.setDone(_key, chapter.url, done: !done);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(done
+            ? trp('{name} ditandai belum dibaca', {'name': chapter.name})
+            : trp('{name} ditandai sudah dibaca', {'name': chapter.name})),
+        duration: const Duration(seconds: 3),
+        action: SnackBarAction(
+          label: tr('Urungkan'),
+          onPressed: () => notifier.setDone(_key, chapter.url, done: done),
+        ),
+      ));
   }
 
   SourceMangaKey get _key => (sourceId: widget.sourceId, url: widget.url);
@@ -442,7 +462,11 @@ class _SourceMangaScreenState extends ConsumerState<SourceMangaScreen> {
                       // Bab selesai diredupkan, seperti Mihon.
                       final fade = done && !isLastRead;
                       final bookmarked = bookmarks.contains(chapter.url);
-                      return ListTile(
+                      return SwipeChapter(
+                        id: chapter.url,
+                        done: done,
+                        onToggleRead: () => _toggleRead(chapter, done),
+                        child: ListTile(
                         leading: isLastRead ? const Icon(Icons.play_circle_outline, size: 20) : null,
                         title: Text(
                           chapter.name,
@@ -474,6 +498,7 @@ class _SourceMangaScreenState extends ConsumerState<SourceMangaScreen> {
                         ),
                         onTap: () => _openChapter(chapter.url),
                         onLongPress: () => _chapterActions(chapter, done: done, bookmarked: bookmarked),
+                      ),
                       );
                     },
                   ),

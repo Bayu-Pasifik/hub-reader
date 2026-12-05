@@ -1,3 +1,4 @@
+import '../../widgets/swipe_chapter.dart';
 import '../../widgets/menu_items.dart';
 import '../../haptics.dart';
 import 'package:material_ui/material_ui.dart';
@@ -580,7 +581,12 @@ class _NovelDetailScreenState extends ConsumerState<NovelDetailScreen> {
               if (p != null && !done && p.page > 0) trp('{page}% dibaca', {'page': p.page}),
             ].join(' · ');
             final selected = _selected.contains(c.path);
-            return ListTile(
+            return SwipeChapter(
+              id: c.path,
+              done: done,
+              enabled: !_selecting,
+              onToggleRead: () => _toggleRead(c, done),
+              child: ListTile(
               selected: selected,
               selectedTileColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
               leading: _selecting
@@ -611,11 +617,30 @@ class _NovelDetailScreenState extends ConsumerState<NovelDetailScreen> {
               ),
               onTap: () => _selecting ? _toggleSelect(c.path) : _open(c, page: page),
               onLongPress: () => _toggleSelect(c.path),
+              ),
             );
           },
         );
       },
     );
+  }
+
+  /// Geser bab: balik status dibaca, dengan Urungkan di snackbar.
+  void _toggleRead(NovelChapter c, bool done) {
+    final notifier = ref.read(sourceProgressProvider.notifier);
+    notifier.setDoneMany(_libKey, [c.path], done: !done);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(done
+            ? trp('{name} ditandai belum dibaca', {'name': c.name})
+            : trp('{name} ditandai sudah dibaca', {'name': c.name})),
+        duration: const Duration(seconds: 3),
+        action: SnackBarAction(
+          label: tr('Urungkan'),
+          onPressed: () => notifier.setDoneMany(_libKey, [c.path], done: done),
+        ),
+      ));
   }
 
   static String _shortDate(String raw) {
