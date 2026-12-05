@@ -174,29 +174,37 @@ class _Page extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    // Bisa digulir: di font besar isi halaman lebih tinggi dari layar.
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 8),
-      child: Center(
+    // Bisa digulir: di font besar isi halaman lebih tinggi dari layar. Isi dipusatkan
+    // sedikit di atas tengah supaya tidak menyisakan separuh layar kosong.
+    return LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 8),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(color: theme.colorScheme.primaryContainer, shape: BoxShape.circle),
-                child: Icon(icon, size: 36, color: theme.colorScheme.onPrimaryContainer),
+          constraints: BoxConstraints(minHeight: box.maxHeight - 16),
+          child: Align(
+            alignment: const Alignment(0, -0.25),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 88,
+                    height: 88,
+                    decoration: BoxDecoration(color: theme.colorScheme.primaryContainer, shape: BoxShape.circle),
+                    child: Icon(icon, size: 44, color: theme.colorScheme.onPrimaryContainer),
+                  ),
+                  const SizedBox(height: 28),
+                  Semantics(header: true, child: Text(title, style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700))),
+                  if (body != null) ...[
+                    const SizedBox(height: 12),
+                    Text(body!, style: theme.textTheme.bodyLarge),
+                  ],
+                  if (extra != null) ...[const SizedBox(height: 28), extra!],
+                ],
               ),
-              const SizedBox(height: 24),
-              Semantics(header: true, child: Text(title, style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700))),
-              if (body != null) ...[
-                const SizedBox(height: 12),
-                Text(body!, style: theme.textTheme.bodyLarge),
-              ],
-              if (extra != null) ...[const SizedBox(height: 24), extra!],
-            ],
+            ),
           ),
         ),
       ),
