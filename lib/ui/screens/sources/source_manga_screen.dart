@@ -52,6 +52,17 @@ class _SourceMangaScreenState extends ConsumerState<SourceMangaScreen> {
   /// Tampilkan hanya bab ber-bookmark.
   bool _onlyBookmarked = false;
 
+  /// Header (sampul + judul besar) sudah tergulir keluar layar: judul baru muncul di app bar.
+  /// Sebelumnya judul app bar selalu tampil dan terpotong, padahal sama dengan judul di header.
+  bool _headerScrolledOut = false;
+
+  bool _onScroll(ScrollNotification n) {
+    if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
+    final past = n.metrics.pixels > 220;
+    if (past != _headerScrolledOut) setState(() => _headerScrolledOut = past);
+    return false;
+  }
+
   String get _seriesId => '${widget.sourceId}|${widget.url}';
 
   /// Grup scanlation yang disembunyikan (disimpan per seri).
@@ -224,7 +235,14 @@ class _SourceMangaScreenState extends ConsumerState<SourceMangaScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(details.valueOrNull?.title ?? source?.name ?? ''),
+        // Layar lebar: header selalu terlihat di panel kiri, jadi judul app bar disembunyikan.
+        title: loaded == null
+            ? Text(source?.name ?? '')
+            : AnimatedOpacity(
+                duration: const Duration(milliseconds: 150),
+                opacity: _headerScrolledOut && MediaQuery.sizeOf(context).width < twoPaneBreakpoint ? 1 : 0,
+                child: Text(loaded.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
         actions: [
           if (loaded != null)
             IconButton(
@@ -345,7 +363,9 @@ class _SourceMangaScreenState extends ConsumerState<SourceMangaScreen> {
           final chapters = _onlyBookmarked ? byGroup.where((c) => bookmarks.contains(c.url)).toList() : byGroup;
           // Tablet / landscape lebar: info seri di kiri, daftar bab di kanan.
           final wide = MediaQuery.sizeOf(context).width >= twoPaneBreakpoint;
-          final list = RefreshIndicator(
+          final list = NotificationListener<ScrollNotification>(
+            onNotification: _onScroll,
+            child: RefreshIndicator(
             onRefresh: () => ref.refresh(sourceDetailsProvider(_key).future),
             child: CustomScrollView(
               slivers: [
@@ -424,6 +444,7 @@ class _SourceMangaScreenState extends ConsumerState<SourceMangaScreen> {
                   ),
                 const SliverToBoxAdapter(child: SizedBox(height: 88)),
               ],
+            ),
             ),
           );
           if (!wide) return list;
