@@ -626,9 +626,15 @@ class _NovelDetailScreenState extends ConsumerState<NovelDetailScreen> {
 
   Widget _header(BuildContext context, NovelDetails novel, NovelSource? source) {
     final theme = Theme.of(context);
+    // Plugin kadang mengisi penulis dengan beberapa baris/koma (alias nama); satukan jadi satu baris.
+    String oneLine(String v) => v
+        .split(RegExp(r'[\n\r,]+'))
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .join(', ');
     final meta = [
-      if (novel.author != null) novel.author!,
-      if (novel.artist != null && novel.artist != novel.author) novel.artist!,
+      if (novel.author != null && oneLine(novel.author!).isNotEmpty) oneLine(novel.author!),
+      if (novel.artist != null && novel.artist != novel.author && oneLine(novel.artist!).isNotEmpty) oneLine(novel.artist!),
       if (novel.status != null) novel.status!,
       if (novel.rating != null) '★ ${novel.rating!.toStringAsFixed(1)}',
       if (novel.totalPages <= 1) trp('{length} bab', {'length': novel.chapters.length}),

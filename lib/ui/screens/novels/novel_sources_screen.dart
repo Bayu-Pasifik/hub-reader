@@ -181,6 +181,9 @@ class _NovelSourcesScreenState extends ConsumerState<NovelSourcesScreen> {
     if (used.isNotEmpty && query.isEmpty) {
       rows.add((title: tr('Pernah dibuka'), count: used.length));
       rows.addAll(used);
+      // Sudah tampil di grup ini: jangan diulang di grup bahasa.
+      final usedIds = {for (final p in used) p.id};
+      filtered.removeWhere((p) => usedIds.contains(p.id));
     }
     for (final l in languages) {
       final group = filtered.where((p) => p.lang == l).toList()
