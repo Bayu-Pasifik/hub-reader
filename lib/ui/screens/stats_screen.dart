@@ -1,3 +1,4 @@
+import '../widgets/reading_goal_card.dart';
 import '../theme/neo_brutal.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../core/i18n/strings.dart';
@@ -121,6 +122,8 @@ class StatsScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
           heading(tr('Waktu baca')),
+          ReadingGoalCard(secondsToday: stats.secondsOn(now)),
+          const SizedBox(height: 10),
           grid([
             tile(tr('Hari ini'), duration(stats.secondsOn(now)), icon: Icons.today),
             tile(tr('7 hari terakhir'), duration(stats.secondsLast(7, now: now)), icon: Icons.date_range),

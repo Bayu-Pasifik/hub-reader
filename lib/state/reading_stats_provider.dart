@@ -166,3 +166,31 @@ class ReadingSession {
     _onFlush(d);
   }
 }
+
+/// Target membaca harian dalam menit (0 = tidak ada target).
+final readingGoalProvider = NotifierProvider<ReadingGoalNotifier, int>(ReadingGoalNotifier.new);
+
+class ReadingGoalNotifier extends Notifier<int> {
+  static const key = 'stats.goal_minutes.v1';
+
+  /// Pilihan cepat di dialog.
+  static const presets = [10, 15, 30, 45, 60, 90];
+
+  @override
+  int build() => (ref.watch(sharedPreferencesProvider).getInt(key) ?? 0).clamp(0, 1440);
+
+  Future<void> set(int minutes) async {
+    final m = minutes.clamp(0, 1440);
+    state = m;
+    final prefs = ref.read(sharedPreferencesProvider);
+    if (m == 0) {
+      await prefs.remove(key);
+    } else {
+      await prefs.setInt(key, m);
+    }
+  }
+
+  /// Bagian target yang tercapai hari ini, 0..1 (0 bila tidak ada target).
+  static double fraction({required int goalMinutes, required int secondsToday}) =>
+      goalMinutes <= 0 ? 0 : (secondsToday / (goalMinutes * 60)).clamp(0.0, 1.0);
+}

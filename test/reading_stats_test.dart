@@ -1,3 +1,6 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hub_reader/state/core_providers.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hub_reader/state/reading_stats_provider.dart';
 
@@ -44,5 +47,28 @@ void main() {
     session.activity(); // setelah jeda, mulai lagi dari nol
     session.pause();
     expect(flushed.length, 2);
+  });
+
+  group('target membaca harian', () {
+    test('fraction dibatasi 0..1 dan 0 tanpa target', () {
+      expect(ReadingGoalNotifier.fraction(goalMinutes: 0, secondsToday: 999), 0);
+      expect(ReadingGoalNotifier.fraction(goalMinutes: 30, secondsToday: 900), 0.5);
+      expect(ReadingGoalNotifier.fraction(goalMinutes: 30, secondsToday: 99999), 1);
+    });
+
+    test('target disimpan, dibatasi, dan dihapus saat 0', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final c = ProviderContainer(overrides: [sharedPreferencesProvider.overrideWithValue(prefs)]);
+      addTearDown(c.dispose);
+      expect(c.read(readingGoalProvider), 0);
+      await c.read(readingGoalProvider.notifier).set(30);
+      expect(c.read(readingGoalProvider), 30);
+      expect(prefs.getInt(ReadingGoalNotifier.key), 30);
+      await c.read(readingGoalProvider.notifier).set(99999);
+      expect(c.read(readingGoalProvider), 1440);
+      await c.read(readingGoalProvider.notifier).set(0);
+      expect(prefs.containsKey(ReadingGoalNotifier.key), isFalse);
+    });
   });
 }
