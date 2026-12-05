@@ -610,7 +610,7 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
           ListTile(
             leading: const Icon(Icons.dns_outlined),
             title: Text(tr('Server OPDS')),
-            subtitle: Text(tr('Komga, Kavita, Calibre-Web: unduh buku & komik')),
+            subtitle: Text(tr('Unduh dari Komga, Kavita, Calibre-Web')),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/opds'),
           ),
@@ -623,7 +623,7 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
           ListTile(
             leading: const Icon(Icons.bug_report_outlined),
             title: Text(tr('Log error')),
-            subtitle: Text(tr('Catatan error lokal untuk laporan bug (tidak dikirim otomatis)')),
+            subtitle: Text(tr('Catatan error lokal, tidak dikirim otomatis')),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/crash-log'),
           ),

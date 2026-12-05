@@ -505,12 +505,14 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
             child: Column(
               children: [
                 SwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   title: Text(tr('Sertakan cookie login & pengaturan plugin')),
                   subtitle: Text(tr('Berisi sesi login situs; jangan bagikan file ini ke orang lain.')),
                   value: _secrets,
                   onChanged: _busy ? null : (v) => setState(() => _secrets = v),
                 ),
                 SwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   title: Text(tr('Sertakan plugin novel terpasang')),
                   subtitle: Text(tr('Kode plugin ikut disimpan, jadi sumber tetap bisa dipasang walau repo-nya hilang.')),
                   value: _plugins,
@@ -551,7 +553,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           Text(tr('Cadangan otomatis'), style: theme.textTheme.titleMedium),
           const SizedBox(height: 4),
           Text(
-            tr('Disimpan di folder aplikasi (Android/data/<paket>/files/backups), bisa diambil lewat USB / pengelola file. Ikut terhapus bila aplikasi dicopot, jadi sesekali salin atau buat cadangan manual ke Drive.'),
+            tr('Disimpan di folder aplikasi dan bisa diambil lewat USB atau pengelola file. Ikut terhapus bila aplikasi dicopot, jadi sesekali buat cadangan manual ke Drive.'),
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 8),
