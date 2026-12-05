@@ -131,17 +131,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Widget
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-                child: Row(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Expanded(
-                      child: Row(children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
                         for (var i = 0; i < OnboardingScreen.pageCount; i++)
                           Semantics(
                             label: trp('Halaman {i} dari {n}', {'i': i + 1, 'n': OnboardingScreen.pageCount}),
                             selected: i == _page,
                             child: AnimatedContainer(
                               duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
-                              margin: const EdgeInsets.only(right: 6),
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
                               width: i == _page ? 22 : 8,
                               height: 8,
                               decoration: BoxDecoration(
@@ -150,9 +152,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Widget
                               ),
                             ),
                           ),
-                      ]),
+                      ],
                     ),
-                    FilledButton(onPressed: _next, child: Text(_last ? tr('Mulai membaca') : tr('Lanjut'))),
+                    const SizedBox(height: 16),
+                    // Lebar penuh: mudah dijangkau jempol dan jelas sebagai aksi utama.
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
+                        onPressed: _next,
+                        child: Text(_last ? tr('Mulai membaca') : tr('Lanjut')),
+                      ),
+                    ),
                   ],
                 ),
               ),
