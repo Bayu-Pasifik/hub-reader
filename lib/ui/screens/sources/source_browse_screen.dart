@@ -298,6 +298,8 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
         child: defs.when(
+          // Coba lagi dari layar error: tampilkan loading (jangan tetap di layar error sampai selesai).
+          skipLoadingOnRefresh: !defs.hasError,
           loading: () => const SizedBox(height: 200, child: LoadingView()),
           error: (error, _) => SourceErrorView(
             compact: true,

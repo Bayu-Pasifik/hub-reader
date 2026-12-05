@@ -707,6 +707,8 @@ class _NovelReaderScreenState extends ConsumerState<NovelReaderScreen> with Sing
                 behavior: HitTestBehavior.translucent,
                 onTap: () => setState(() => _chrome = !_chrome),
                 child: content.when(
+                  // Coba lagi dari layar error: tampilkan loading (jangan tetap di layar error sampai selesai).
+                  skipLoadingOnRefresh: !content.hasError,
                   loading: () => Center(child: CircularProgressIndicator(color: fg)),
                   error: (e, _) => SafeArea(
                     child: Center(

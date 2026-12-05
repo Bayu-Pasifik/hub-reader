@@ -782,6 +782,8 @@ class _PagesState extends ConsumerState<_Pages> with SingleTickerProviderStateMi
     _preloadNext();
 
     return pages.when(
+      // Coba lagi dari layar error: tampilkan loading (jangan tetap di layar error sampai selesai).
+      skipLoadingOnRefresh: !pages.hasError,
       loading: () => const LoadingView(),
       error: (error, _) => SourceErrorView(
         error: error,

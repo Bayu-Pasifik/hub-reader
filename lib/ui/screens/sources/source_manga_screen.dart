@@ -373,6 +373,8 @@ class _SourceMangaScreenState extends ConsumerState<SourceMangaScreen> {
         ],
       ),
       body: details.when(
+        // Coba lagi dari layar error: tampilkan loading (jangan tetap di layar error sampai selesai).
+        skipLoadingOnRefresh: !details.hasError,
         loading: () => widget.preview == null
             ? const LoadingView()
             : Column(children: [

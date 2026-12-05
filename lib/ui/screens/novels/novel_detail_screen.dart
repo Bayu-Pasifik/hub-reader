@@ -408,6 +408,8 @@ class _NovelDetailScreenState extends ConsumerState<NovelDetailScreen> {
                 ],
               ),
         body: details.when(
+          // Coba lagi dari layar error: tampilkan loading (jangan tetap di layar error sampai selesai).
+          skipLoadingOnRefresh: !details.hasError,
           loading: () => widget.preview == null
               ? const LoadingView()
               : Column(children: [
@@ -540,6 +542,8 @@ class _NovelDetailScreenState extends ConsumerState<NovelDetailScreen> {
     final bookmarks = ref.watch(seriesBookmarksProvider(_libKey));
 
     return chaptersAsync.when(
+      // Coba lagi dari layar error: tampilkan loading (jangan tetap di layar error sampai selesai).
+      skipLoadingOnRefresh: !chaptersAsync.hasError,
       loading: () => const SliverToBoxAdapter(
         child: Padding(padding: EdgeInsets.all(24), child: LoadingView()),
       ),

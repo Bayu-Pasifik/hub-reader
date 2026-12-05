@@ -87,6 +87,8 @@ class _NovelBrowseScreenState extends ConsumerState<NovelBrowseScreen> {
     final title = sourceAsync.valueOrNull?.name ?? info?.name ?? widget.pluginId;
 
     return sourceAsync.when(
+      // Coba lagi dari layar error: tampilkan loading (jangan tetap di layar error sampai selesai).
+      skipLoadingOnRefresh: !sourceAsync.hasError,
       loading: () => Scaffold(
         appBar: AppBar(title: Text(title)),
         body: Center(
