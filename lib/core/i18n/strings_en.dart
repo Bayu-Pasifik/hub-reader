@@ -158,6 +158,7 @@ const Map<String, String> stringsEn = {
   'Cari sumber…': 'Search sources…',
   'Cari komik di semua sumber': 'Search comics in all sources',
   'Ganti domain': 'Change domain',
+  'Cek ulang sumber ini': 'Recheck this source',
   'Sembunyikan yang rusak': 'Hide broken ones',
   'Sebagian/semua repo plugin gagal dihubungi; memakai daftar tersimpan.':
       'Some or all plugin repos could not be reached; using the saved list.',

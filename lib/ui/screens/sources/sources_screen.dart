@@ -310,8 +310,36 @@ class _SourceTile extends ConsumerWidget {
             Text(statusLine, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: color)),
         ],
       ),
-      // Tekan lama = cek ulang sumber ini saja.
+      // Tekan lama = menu: cek ulang sumber ini, atau ganti domain.
       onLongPress: () async {
+        final action = await showModalBottomSheet<String>(
+          context: context,
+          showDragHandle: true,
+          builder: (sheet) => SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(title: Text(s.name, style: Theme.of(sheet).textTheme.titleMedium), subtitle: Text(host)),
+                ListTile(
+                  leading: const Icon(Icons.health_and_safety_outlined),
+                  title: Text(tr('Cek ulang sumber ini')),
+                  onTap: () => Navigator.pop(sheet, 'check'),
+                ),
+                if (s is HttpSource)
+                  ListTile(
+                    leading: const Icon(Icons.edit_outlined),
+                    title: Text(tr('Ganti domain')),
+                    onTap: () => Navigator.pop(sheet, 'domain'),
+                  ),
+              ],
+            ),
+          ),
+        );
+        if (!context.mounted || action == null) return;
+        if (action == 'domain' && s is HttpSource) {
+          showDialog<void>(context: context, builder: (_) => _BaseUrlDialog(source: s));
+          return;
+        }
         final messenger = ScaffoldMessenger.of(context);
         messenger.showSnackBar(SnackBar(content: Text(trp('Mengecek {name}…', {'name': s.name})), duration: const Duration(seconds: 1)));
         final h = await ref.read(sourceHealthProvider.notifier).check(s);
@@ -336,15 +364,6 @@ class _SourceTile extends ConsumerWidget {
               ref.read(pinnedComicSourcesProvider.notifier).toggle(s.id);
             },
           ),
-          if (s is HttpSource)
-            IconButton(
-              tooltip: tr('Ganti domain'),
-              icon: const Icon(Icons.settings_outlined),
-              onPressed: () => showDialog<void>(
-                context: context,
-                builder: (_) => _BaseUrlDialog(source: s),
-              ),
-            ),
         ],
       ),
       onTap: () => context.push(sourceBrowseLocation(s.id)),
