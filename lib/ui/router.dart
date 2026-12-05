@@ -91,7 +91,7 @@ String sourceWebViewLocation(String url, {String? storagePluginId}) => Uri(
 ///   /novel/:pid/read?novel=&chapter=&page=
 final routerProvider = Provider<GoRouter>((ref) {
   final tabs = <ShellTab>[
-    const ShellTab('/sources', Icons.extension_outlined, Icons.extension, 'Komik'),
+    const ShellTab('/sources', Icons.collections_bookmark_outlined, Icons.collections_bookmark, 'Komik'),
     const ShellTab('/novels', Icons.menu_book_outlined, Icons.menu_book, 'Novel'),
     const ShellTab('/favorites', Icons.favorite_outline, Icons.favorite, 'Favorit'),
     const ShellTab('/settings', Icons.settings_outlined, Icons.settings, 'Pengaturan'),

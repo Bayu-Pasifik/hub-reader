@@ -114,7 +114,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Widget
                       icon: Icons.travel_explore,
                       title: tr('Cara kerjanya'),
                       extra: Column(children: [
-                        _Point(Icons.extension_outlined, tr('Komik'), tr('Pilih dari ratusan sumber, lalu jelajahi dan baca.')),
+                        _Point(Icons.collections_bookmark_outlined, tr('Komik'), tr('Pilih dari ratusan sumber, lalu jelajahi dan baca.')),
                         _Point(Icons.menu_book_outlined, tr('Novel'), tr('Plugin LNReader dijalankan langsung di HP.')),
                         _Point(Icons.favorite_outline, tr('Favorit'), tr('Simpan favorit, lanjutkan bacaan, dan unduh bab untuk offline.')),
                         _Point(Icons.folder_open_outlined, tr('File sendiri'), tr('Impor CBZ atau EPUB sebagai sumber Lokal.')),
