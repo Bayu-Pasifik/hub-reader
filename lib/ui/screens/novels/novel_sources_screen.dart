@@ -276,13 +276,13 @@ class _NovelSourcesScreenState extends ConsumerState<NovelSourcesScreen> {
                       }
                       final row = rows[i];
                       if (row is ({String title, int count})) {
-                        return Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                        // Sama seperti daftar sumber Komik: pita berlatar penuh.
+                        return Container(
+                          color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
                           child: Text(
                             '${row.title} · ${row.count}',
-                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
+                            style: Theme.of(context).textTheme.titleSmall,
                           ),
                         );
                       }
