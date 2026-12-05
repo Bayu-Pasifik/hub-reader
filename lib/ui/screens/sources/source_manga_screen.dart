@@ -1,6 +1,6 @@
 import '../../widgets/menu_items.dart';
 import '../../haptics.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../widgets/series_info_widgets.dart';
 import '../../../core/i18n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -609,7 +609,7 @@ class _SimilarSeriesState extends ConsumerState<_SimilarSeries> {
                   padding: EdgeInsets.all(16),
                   child: Center(child: CircularProgressIndicator()),
                 ),
-                error: (_, __) => Padding(padding: EdgeInsets.all(8), child: Text(tr('Gagal memuat rekomendasi'))),
+                error: (_, __) => Padding(padding: const EdgeInsets.all(8), child: Text(tr('Gagal memuat rekomendasi'))),
                 data: (items) => items.isEmpty
                     ? Padding(
                         padding: const EdgeInsets.all(8),

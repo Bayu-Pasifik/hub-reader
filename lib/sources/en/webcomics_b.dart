@@ -225,7 +225,9 @@ List<MangaSource> webcomicsB() => [
                 final text = clean(o.text);
                 if (v == '0' ||
                     v.isEmpty ||
-                    text.toLowerCase() == 'select chapter') continue;
+                    text.toLowerCase() == 'select chapter') {
+                  continue;
+                }
                 final label = text.split(' (').first.trim();
                 if (double.tryParse(label) == null) continue; // judul buku
                 out.add(SourceChapter(

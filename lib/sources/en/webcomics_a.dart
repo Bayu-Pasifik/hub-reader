@@ -273,8 +273,9 @@ List<MangaSource> webcomicsA() => [
                 for (final o
                     in doc.querySelectorAll('select[name=comic] option')) {
                   final v = o.attributes['value'] ?? '';
-                  if (!RegExp(r'^(comic|egsnp|sketchbook)').hasMatch(v))
+                  if (!RegExp(r'^(comic|egsnp|sketchbook)').hasMatch(v)) {
                     continue;
+                  }
                   final parts = clean(o.text).split(' - ');
                   out.add(SourceChapter(
                     url: '/$v',
@@ -316,8 +317,9 @@ List<MangaSource> webcomicsA() => [
                 if (items.isEmpty) break;
                 for (final a in items) {
                   final href = attrAbs(a, 'href', res.url);
-                  if (href != null)
+                  if (href != null) {
                     out.add(SourceChapter(url: href, name: clean(a.text)));
+                  }
                 }
                 final nx = attrAbs(
                     res.document.querySelector('a.next'), 'href', res.url);

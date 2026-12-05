@@ -1,7 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../core/net/image_cache.dart';
 import '../../core/i18n/strings.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -99,12 +99,12 @@ class _TrackerSettingsTileState extends ConsumerState<TrackerSettingsTile> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(trp('Buat aplikasi di {url} dengan redirect URL:\n{hint}\nlalu tempel Client ID-nya di sini.', {'url': t.developerUrl, 'hint': t.redirectHint}) +
-                (t.defaultClientId.isNotEmpty ? '\n' + tr('Kosongkan untuk memakai Client ID bawaan aplikasi.') : '')),
+                (t.defaultClientId.isNotEmpty ? '\n${tr('Kosongkan untuk memakai Client ID bawaan aplikasi.')}' : '')),
             const SizedBox(height: 12),
             TextField(
               controller: controller,
               autofocus: true,
-              decoration: InputDecoration(labelText: tr('Client ID'), border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: tr('Client ID'), border: const OutlineInputBorder()),
             ),
           ],
         ),
@@ -167,7 +167,7 @@ class _TrackerSettingsTileState extends ConsumerState<TrackerSettingsTile> {
                   obscureText: true,
                   autofillHints: const [AutofillHints.password],
                   onSubmitted: (_) => submit(),
-                  decoration: InputDecoration(labelText: tr('Password'), border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: tr('Password'), border: const OutlineInputBorder()),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -233,7 +233,7 @@ class _TrackerSettingsTileState extends ConsumerState<TrackerSettingsTile> {
             : t.passwordLogin
                 ? tr('Belum login')
                 : hasId
-                ? tr('Belum login') + (t.usesDefaultClientId ? ' · ' + tr('Client ID bawaan') : '')
+                ? tr('Belum login') + (t.usesDefaultClientId ? ' · ${tr('Client ID bawaan')}' : '')
                 : tr('Belum ada Client ID'),
       ),
       onTap: t.passwordLogin ? null : _editClientId,

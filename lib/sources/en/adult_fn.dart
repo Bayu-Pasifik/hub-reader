@@ -46,7 +46,7 @@ List<MangaSource> adultFn() => [
           final doc = res.document;
           final h1s = doc.querySelectorAll('h1');
           final title = clean(h1s.length > 1 ? h1s.last.text : h1s.firstOrNull?.text);
-          if (title.isEmpty) throw SourceException(SourceErrorKind.parse);
+          if (title.isEmpty) throw const SourceException(SourceErrorKind.parse);
           final imgs = doc.querySelectorAll('img.thum_pre');
           return SourceMangaDetails(
             url: url,
@@ -64,7 +64,7 @@ List<MangaSource> adultFn() => [
             for (final img in res.document.querySelectorAll('img.thum_pre'))
               if (attrAbs(img, 'data-src', res.url) case final u?) u,
           ];
-          if (out.isEmpty) throw SourceException(SourceErrorKind.parse);
+          if (out.isEmpty) throw const SourceException(SourceErrorKind.parse);
           return out;
         },
       ),
@@ -96,7 +96,7 @@ List<MangaSource> adultFn() => [
           final res = await s.fetchHtml(Uri.parse(url));
           final body = res.body.replaceAll(r'\"', '"');
           final title = RegExp(r'"title":"([^"]+)"').firstMatch(body)?[1];
-          if (title == null) throw SourceException(SourceErrorKind.parse);
+          if (title == null) throw const SourceException(SourceErrorKind.parse);
           final slug = Uri.parse(url).pathSegments.last;
           final chapters = <SourceChapter>[];
           final seen = <String>{};
@@ -129,7 +129,7 @@ List<MangaSource> adultFn() => [
             for (final m in RegExp(r'"url":"(/api/images/chapters/[^"]+)"').allMatches(body))
               absUrl(res.url, m[1])!,
           ];
-          if (out.isEmpty) throw SourceException(SourceErrorKind.parse);
+          if (out.isEmpty) throw const SourceException(SourceErrorKind.parse);
           return out.toSet().toList();
         },
       ),
@@ -146,7 +146,7 @@ List<MangaSource> adultFn() => [
         detailsFn: (s, url) async {
           final data = await _milfData(s, url);
           final comic = data['comic'] as Map?;
-          if (comic == null) throw SourceException(SourceErrorKind.parse);
+          if (comic == null) throw const SourceException(SourceErrorKind.parse);
           final slug = '${comic['slug']}';
           final chapters = [
             for (final c in (((data['_aux'] as Map?)?['chapters']) as List? ?? const []).cast<Map>())
@@ -169,7 +169,7 @@ List<MangaSource> adultFn() => [
         pagesFn: (s, ch) async {
           final data = await _milfData(s, ch.url);
           final pages = [for (final p in ((data['pages'] as List?) ?? const []).cast<Map>()) '${p['src']}'];
-          if (pages.isEmpty) throw SourceException(SourceErrorKind.parse);
+          if (pages.isEmpty) throw const SourceException(SourceErrorKind.parse);
           return pages;
         },
       ),
@@ -185,7 +185,7 @@ List<MangaSource> adultFn() => [
           final res = await s.fetchHtml(Uri.parse(url));
           final doc = res.document;
           final title = clean(doc.querySelector('h1')?.text);
-          if (title.isEmpty) throw SourceException(SourceErrorKind.parse);
+          if (title.isEmpty) throw const SourceException(SourceErrorKind.parse);
           final chapters = <SourceChapter>[];
           final seen = <String>{};
           for (final a in doc.querySelectorAll(r'a[href$="/read"]')) {
@@ -218,13 +218,13 @@ List<MangaSource> adultFn() => [
           final out = [
             for (final m in RegExp(r'"image_url":"([^"]+)"').allMatches(body)) m[1]!.replaceAll(r'\/', '/'),
           ];
-          if (out.isEmpty) throw SourceException(SourceErrorKind.parse);
+          if (out.isEmpty) throw const SourceException(SourceErrorKind.parse);
           return out.toSet().toList();
         },
       ),
     ];
 
-/// Sampul lewat /api-proxy/v1/imgproxy?url=<asli>: pakai URL asli langsung.
+/// Sampul lewat /api-proxy/v1/imgproxy?url=`<asli>`: pakai URL asli langsung.
 String? _whCover(Element? img, Uri base) {
   final src = img?.attributes['src'];
   if (src == null) return null;
@@ -239,7 +239,7 @@ Future<Map> _milfData(HttpSource s, String url) async {
   final res = await s.fetchHtml(Uri.parse(url));
   const marker = '__INITIAL_ROUTE_DATA__=';
   final start = res.body.indexOf(marker);
-  if (start < 0) throw SourceException(SourceErrorKind.parse);
+  if (start < 0) throw const SourceException(SourceErrorKind.parse);
   final text = res.body.substring(start + marker.length);
   var depth = 0, i = 0, inStr = false, esc = false;
   for (; i < text.length; i++) {
@@ -344,7 +344,7 @@ FnSource _wth(String id, String name, String baseUrl) =>
         final res = await s.fetchHtml(Uri.parse(url));
         final doc = res.document;
         final title = clean(doc.querySelector('h1')?.text).replaceFirst(RegExp(r'^18\+\s*'), '');
-        if (title.isEmpty) throw SourceException(SourceErrorKind.parse);
+        if (title.isEmpty) throw const SourceException(SourceErrorKind.parse);
         final chapters = <SourceChapter>[];
         final seen = <String>{};
         for (final a in doc.querySelectorAll('a[href*="/chapter-"]')) {
@@ -368,7 +368,7 @@ FnSource _wth(String id, String name, String baseUrl) =>
         final src = 'https://manhwa18.cc/webtoon/${seg[seg.length - 2]}/${seg.last}';
         final json = await s.fetchJson(Uri.parse('${s.baseUrl}/api-proxy/v1/chapter').replace(queryParameters: {'url': src}));
         final pages = [for (final p in ((json as Map)['pages'] as List)) '$p'];
-        if (pages.isEmpty) throw SourceException(SourceErrorKind.parse);
+        if (pages.isEmpty) throw const SourceException(SourceErrorKind.parse);
         return pages;
       },
     );

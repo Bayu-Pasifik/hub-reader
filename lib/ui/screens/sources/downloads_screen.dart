@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../haptics.dart';
 import '../../../core/i18n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -106,7 +106,8 @@ class DownloadsScreen extends ConsumerWidget {
               physics: const NeverScrollableScrollPhysics(),
               buildDefaultDragHandles: false,
               itemCount: queue.length,
-              onReorder: ref.read(downloadQueueProvider.notifier).reorder,
+              // onReorderItem memberi indeks tujuan yang sudah disesuaikan; reorder() memakai gaya onReorder lama.
+              onReorderItem: (o, n) => ref.read(downloadQueueProvider.notifier).reorder(o, n > o ? n + 1 : n),
               itemBuilder: (context, index) {
                 final task = queue[index];
                 return ListTile(

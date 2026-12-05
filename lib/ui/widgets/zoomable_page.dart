@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Matriks tujuan: kembali ke 1x bila sedang diperbesar, kalau tidak
 /// perbesar dengan titik ketuk tetap berada di bawah jari.

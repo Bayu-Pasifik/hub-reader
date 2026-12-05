@@ -44,7 +44,7 @@ class EpubBook {
       throw SourceException(SourceErrorKind.parse, detail: tr('Bukan EPUB: META-INF/container.xml tidak ada.'));
     }
     final rootfile = XmlDocument.parse(container.readAsStringSync())
-        .findAllElements('rootfile', namespace: '*')
+        .findAllElements('rootfile', namespaceUri: '*')
         .map((e) => e.getAttribute('full-path'))
         .whereType<String>()
         .firstOrNull;
@@ -55,13 +55,13 @@ class EpubBook {
     final opf = XmlDocument.parse(opfFile.readAsStringSync());
 
     String? meta(String name) {
-      final text = opf.findAllElements(name, namespace: '*').map((e) => e.innerText.trim()).where((t) => t.isNotEmpty);
+      final text = opf.findAllElements(name, namespaceUri: '*').map((e) => e.innerText.trim()).where((t) => t.isNotEmpty);
       return text.isEmpty ? null : text.first;
     }
 
     // manifest: id → (href, media-type, properties)
     final items = <String, ({String href, String type, String props})>{};
-    for (final item in opf.findAllElements('item', namespace: '*')) {
+    for (final item in opf.findAllElements('item', namespaceUri: '*')) {
       final id = item.getAttribute('id');
       final href = item.getAttribute('href');
       if (id == null || href == null) continue;
@@ -76,7 +76,7 @@ class EpubBook {
     String? coverHref = items.values.where((i) => i.props.split(' ').contains('cover-image')).firstOrNull?.href;
     if (coverHref == null) {
       final coverId = opf
-          .findAllElements('meta', namespace: '*')
+          .findAllElements('meta', namespaceUri: '*')
           .where((m) => m.getAttribute('name') == 'cover')
           .map((m) => m.getAttribute('content'))
           .firstOrNull;
@@ -90,7 +90,7 @@ class EpubBook {
 
     final titles = _tocTitles(opf, items, at);
     final spine = [
-      for (final ref in opf.findAllElements('itemref', namespace: '*'))
+      for (final ref in opf.findAllElements('itemref', namespaceUri: '*'))
         if (items[ref.getAttribute('idref')] case final item?)
           if (item.type.contains('html') && ref.getAttribute('linear') != 'no') item.href,
     ];
@@ -118,7 +118,7 @@ class EpubBook {
       author: meta('creator'),
       description: _stripTags(meta('description')),
       subjects: [
-        for (final s in opf.findAllElements('subject', namespace: '*'))
+        for (final s in opf.findAllElements('subject', namespaceUri: '*'))
           if (s.innerText.trim().isNotEmpty) s.innerText.trim(),
       ],
       cover: coverHref != null && at(coverHref).existsSync() ? at(coverHref).path : null,
@@ -155,9 +155,9 @@ class EpubBook {
       final ncx = items.values.where((i) => i.type == 'application/x-dtbncx+xml').firstOrNull;
       if (ncx != null && at(ncx.href).existsSync()) {
         final doc = XmlDocument.parse(at(ncx.href).readAsStringSync());
-        for (final point in doc.findAllElements('navPoint', namespace: '*')) {
-          final label = point.findElements('navLabel', namespace: '*').firstOrNull?.innerText;
-          final src = point.findElements('content', namespace: '*').firstOrNull?.getAttribute('src');
+        for (final point in doc.findAllElements('navPoint', namespaceUri: '*')) {
+          final label = point.findElements('navLabel', namespaceUri: '*').firstOrNull?.innerText;
+          final src = point.findElements('content', namespaceUri: '*').firstOrNull?.getAttribute('src');
           add(dirOf(ncx.href), src, label);
         }
       }

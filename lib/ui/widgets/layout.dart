@@ -98,10 +98,11 @@ class _ScrollEndFadeState extends State<ScrollEndFade> {
         child: ShaderMask(
           blendMode: BlendMode.dstIn,
           shaderCallback: (rect) {
-            if (!_more)
+            if (!_more) {
               return const LinearGradient(
                       colors: [Color(0xFFFFFFFF), Color(0xFFFFFFFF)])
                   .createShader(rect);
+            }
             final stop = (1 - widget.width / rect.width).clamp(0.0, 1.0);
             return LinearGradient(
               colors: const [

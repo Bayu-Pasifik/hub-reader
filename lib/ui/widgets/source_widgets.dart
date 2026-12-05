@@ -3,7 +3,7 @@ import '../../core/i18n/strings.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../core/net/image_cache.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../sources/models.dart';

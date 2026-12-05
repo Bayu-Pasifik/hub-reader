@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hub_reader/ui/widgets/novel_html.dart';
 
@@ -10,7 +10,7 @@ void main() {
       tb('Kucing itu tidur. Kucing lain bangun.'),
       const RuleBlock(),
       const ImageBlock('x.png'),
-      TextBlock([InlineRun('Si '), InlineRun('KUCING', bold: true), InlineRun(' hitam')]),
+      const TextBlock([InlineRun('Si '), InlineRun('KUCING', bold: true), InlineRun(' hitam')]),
       tb('Anjing menggonggong.'),
     ];
 

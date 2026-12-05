@@ -400,7 +400,7 @@ class LocalSource extends MangaSource {
     final dir = Directory('${r.path}${Platform.pathSeparator}$safe');
     await dir.create(recursive: true);
     for (final f in files) {
-      var name = sanitizeName(f.name);
+      final name = sanitizeName(f.name);
       var target = File('${dir.path}${Platform.pathSeparator}$name');
       for (var n = 2; await target.exists(); n++) {
         final dot = name.lastIndexOf('.');

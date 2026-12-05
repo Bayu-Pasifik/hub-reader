@@ -1,6 +1,6 @@
 import '../../core/i18n/strings.dart';
 import '../theme/neo_brutal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lottie/lottie.dart';
 
 /// Animasi Lottie bawaan (assets/lottie). Warna disesuaikan ke tema aplikasi.

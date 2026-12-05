@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-java@v5
         with:
@@ -111,7 +111,7 @@ jobs:
           mv build/app/outputs/flutter-apk/app-release.apk "dist/hub-reader-$VERSION.apk"
           ( cd dist && sha256sum "hub-reader-$VERSION.apk" > "hub-reader-$VERSION.apk.sha256" )
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: hub-reader-apk
           path: dist/*
@@ -120,7 +120,7 @@ jobs:
       - name: Simpan simbol debug (baca stack trace APK obfuscate)
         # Tanpa ini stack trace dari APK rilis tidak bisa dibaca. Pakai:
         # flutter symbolize -i <stack.txt> -d <folder simbol>
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: hub-reader-symbols-${{ github.sha }}
           path: |
@@ -130,7 +130,7 @@ jobs:
 
       - name: Lampirkan ke GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: dist/*
           body_path: RELEASE_NOTES.md

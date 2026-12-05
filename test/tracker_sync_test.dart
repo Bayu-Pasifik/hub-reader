@@ -67,7 +67,7 @@ Future<(ProviderContainer, _FakeTracker)> _setup(TrackEntry remote) async {
     'tracker.fake.token': 't',
     'tracker.links.v1': jsonEncode({
       's|u': [
-        TrackLink(tracker: 'fake', mediaId: 7, title: 'X', progress: 2, total: 10).toJson(),
+        const TrackLink(tracker: 'fake', mediaId: 7, title: 'X', progress: 2, total: 10).toJson(),
       ],
     }),
   });

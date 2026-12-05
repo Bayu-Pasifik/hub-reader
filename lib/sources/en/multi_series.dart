@@ -5,7 +5,6 @@
 import 'package:dio/dio.dart';
 import 'package:html/parser.dart' as html_parser;
 
-import '../filters.dart';
 import '../html_utils.dart';
 import '../models.dart';
 import '../source.dart';

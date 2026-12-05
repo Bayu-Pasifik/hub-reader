@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Kotak kecil yang bisa diketuk (mis. pilihan warna) dengan area sentuh 44dp
 /// dan label untuk pembaca layar.

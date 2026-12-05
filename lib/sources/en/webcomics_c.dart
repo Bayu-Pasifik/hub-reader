@@ -61,8 +61,9 @@ MangaSource _fanSite({
             final out = <String>[];
             for (final img in res.document.querySelectorAll(pagesSel)) {
               final u = imgAttr(img, res.url);
-              if (u == null || u.contains('cropped-') || out.contains(u))
+              if (u == null || u.contains('cropped-') || out.contains(u)) {
                 continue;
+              }
               out.add(u);
             }
             return out;

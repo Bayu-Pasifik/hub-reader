@@ -1,6 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import '../../core/i18n/strings.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../novels/local_epub.dart';
@@ -99,7 +99,7 @@ Future<void> importLocalFiles(BuildContext context, {bool epubOnly = false}) asy
           TextField(
             controller: controller,
             autofocus: true,
-            decoration: InputDecoration(labelText: tr('Judul seri'), border: OutlineInputBorder()),
+            decoration: InputDecoration(labelText: tr('Judul seri'), border: const OutlineInputBorder()),
           ),
         ],
       ),
@@ -142,7 +142,7 @@ Future<void> _withProgress(BuildContext context, Future<void> Function() work) a
     builder: (_) => PopScope(
       canPop: false,
       child: AlertDialog(
-        content: Row(children: [CircularProgressIndicator(), SizedBox(width: 20), Text(tr('Menyalin…'))]),
+        content: Row(children: [const CircularProgressIndicator(), const SizedBox(width: 20), Text(tr('Menyalin…'))]),
       ),
     ),
   );

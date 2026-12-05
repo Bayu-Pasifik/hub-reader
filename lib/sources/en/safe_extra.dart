@@ -108,7 +108,7 @@ List<MangaSource> safeExtra() => [
           final seen = <String>{};
           return [
             for (final m in RegExp(r'src\\?":\\?"(https://media\.philiascans\.org/api/media/chapters/(?:[^"\\]|\\u0026)+)').allMatches(d.outerHtml))
-              if (seen.add(m[1]!)) m[1]!.replaceAll(String.fromCharCode(92) + 'u0026', '&').replaceAll('&amp;', '&'),
+              if (seen.add(m[1]!)) m[1]!.replaceAll('${String.fromCharCode(92)}u0026', '&').replaceAll('&amp;', '&'),
           ];
         },
       ),

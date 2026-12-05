@@ -198,7 +198,7 @@ class NatsuIdSource extends HttpSource {
       artist: terms(m, 'artist').join(', ').trim().isEmpty ? null : terms(m, 'artist').join(', '),
       description: [
         if (description.isNotEmpty) description else if (clean(content.text).isNotEmpty) clean(content.text),
-        if (alts.isNotEmpty) tr('Judul alternatif:') + '\n${alts.map((a) => '- $a').join('\n')}',
+        if (alts.isNotEmpty) '${tr('Judul alternatif:')}\n${alts.map((a) => '- $a').join('\n')}',
       ].join('\n\n'),
       genres: {...terms(m, 'genre'), ...terms(m, 'type')}.toList(),
       status: status.contains('Ongoing')

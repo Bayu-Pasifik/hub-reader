@@ -1,7 +1,7 @@
 import 'dart:convert';
 import '../../../core/i18n/strings.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -94,7 +94,7 @@ class _NovelBrowseScreenState extends ConsumerState<NovelBrowseScreen> {
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            children: [CircularProgressIndicator(), SizedBox(height: 12), Text(tr('Memuat plugin…'))],
+            children: [const CircularProgressIndicator(), const SizedBox(height: 12), Text(tr('Memuat plugin…'))],
           ),
         ),
       ),

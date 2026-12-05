@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/net/image_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -325,9 +325,9 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: SegmentedButton<ThemeMode>(
               segments: [
-                ButtonSegment(value: ThemeMode.system, label: Text(tr('Sistem')), icon: Icon(Icons.brightness_auto)),
-                ButtonSegment(value: ThemeMode.light, label: Text(tr('Terang')), icon: Icon(Icons.light_mode)),
-                ButtonSegment(value: ThemeMode.dark, label: Text(tr('Gelap')), icon: Icon(Icons.dark_mode)),
+                ButtonSegment(value: ThemeMode.system, label: Text(tr('Sistem')), icon: const Icon(Icons.brightness_auto)),
+                ButtonSegment(value: ThemeMode.light, label: Text(tr('Terang')), icon: const Icon(Icons.light_mode)),
+                ButtonSegment(value: ThemeMode.dark, label: Text(tr('Gelap')), icon: const Icon(Icons.dark_mode)),
               ],
               selected: {s.themeMode},
               onSelectionChanged: (v) => n.update((x) => x.copyWith(themeMode: v.first)),
@@ -526,7 +526,7 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
               title: Text(tr('Repo sumber komik')),
               subtitle: Text(
                 trp('{n} repo + katalog bawaan', {'n': ref.watch(sourceCatalogReposProvider).length}) +
-                (orphans > 0 ? ' · ' + trp('{n} sumber tanpa repo', {'n': orphans}) : ''),
+                (orphans > 0 ? ' · ${trp('{n} sumber tanpa repo', {'n': orphans})}' : ''),
               ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/source-repos'),
@@ -537,7 +537,7 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
             title: Text(tr('Repo plugin novel')),
             subtitle: Text(
               trp('{n} repo', {'n': ref.watch(novelReposProvider).length}) +
-              ((ref.watch(novelManifestProvider).valueOrNull?.orphans.length ?? 0) > 0 ? ' · ' + trp('{n} plugin tanpa repo', {'n': ref.watch(novelManifestProvider).valueOrNull!.orphans.length}) : ''),
+              ((ref.watch(novelManifestProvider).valueOrNull?.orphans.length ?? 0) > 0 ? ' · ${trp('{n} plugin tanpa repo', {'n': ref.watch(novelManifestProvider).valueOrNull!.orphans.length})}' : ''),
             ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/novel-repos'),

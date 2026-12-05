@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// sampai request selesai (keluhan: aplikasi terlihat freeze setelah tekan Coba lagi).
 void main() {
   test('invalidate dari state error: when() default tetap error, dengan skipLoadingOnRefresh: !hasError jadi loading', () async {
-    var gate = Completer<int>();
+    final gate = Completer<int>();
     var fail = true;
     final provider = FutureProvider<int>((ref) async {
       if (fail) throw StateError('gagal');
@@ -39,7 +39,7 @@ void main() {
   });
 
   test('refresh saat sudah ada data tetap menampilkan data (pull-to-refresh tidak berkedip)', () async {
-    var gate = Completer<int>();
+    final gate = Completer<int>();
     var first = true;
     final provider = FutureProvider<int>((ref) async {
       if (first) return 1;

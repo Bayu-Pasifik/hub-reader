@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/i18n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,7 +20,7 @@ Future<void> editSeriesNote(BuildContext context, WidgetRef ref, SourceItemKey s
         textCapitalization: TextCapitalization.sentences,
         decoration: InputDecoration(
           hintText: tr('Mis. berhenti di arc turnamen, lanjut baca versi novel…'),
-          border: OutlineInputBorder(),
+          border: const OutlineInputBorder(),
         ),
       ),
       actions: [

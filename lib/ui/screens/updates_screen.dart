@@ -1,5 +1,5 @@
 import '../widgets/menu_items.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/i18n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -250,7 +250,7 @@ class _UpdatesScreenState extends ConsumerState<UpdatesScreen> {
                     message: favorites.isEmpty
                         ? tr('Tambahkan komik atau novel ke favorit; bab barunya akan muncul di sini.')
                         : trp('Tarik ke bawah untuk mengecek {n} favorit. Pengecekan pertama hanya mencatat bab yang sudah ada.', {'n': favorites.length}) +
-                            (s.lastCheck != null ? '\n' + trp('Terakhir dicek {lastCheck}.', {'lastCheck': relativeTime(s.lastCheck!)}) : ''),
+                            (s.lastCheck != null ? '\n${trp('Terakhir dicek {lastCheck}.', {'lastCheck': relativeTime(s.lastCheck!)})}' : ''),
                   ),
                 ],
               )

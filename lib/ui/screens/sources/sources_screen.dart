@@ -1,7 +1,7 @@
 import '../../widgets/menu_items.dart';
 import '../../theme/neo_brutal.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -453,7 +453,7 @@ class _BaseUrlDialogState extends ConsumerState<_BaseUrlDialog> {
       final cf = (res.data ?? '').contains('Just a moment');
       result = res.statusCode == 200
           ? tr('Terhubung (HTTP 200)')
-          : 'HTTP ${res.statusCode}${cf ? ' — ' + tr('perlu verifikasi Cloudflare') : ''}';
+          : 'HTTP ${res.statusCode}${cf ? ' — ${tr('perlu verifikasi Cloudflare')}' : ''}';
     } on DioException catch (e) {
       result = trp('Gagal terhubung: {name}', {'name': e.type.name});
     }

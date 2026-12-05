@@ -6,7 +6,6 @@ import 'dart:convert';
 import 'package:html/dom.dart';
 
 import '../../core/i18n/strings.dart';
-import '../filters.dart';
 import '../html_utils.dart';
 import '../models.dart';
 import '../source.dart';

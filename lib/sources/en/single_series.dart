@@ -1,7 +1,6 @@
 // Basis untuk situs webcomic satu-seri (satu situs = satu judul), dipakai
 // beberapa sumber dewasa/webcomic keiyoushi/extensions-source (Apache-2.0).
 
-import '../filters.dart';
 import '../models.dart';
 import '../source.dart';
 

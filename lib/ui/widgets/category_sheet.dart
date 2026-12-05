@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/i18n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -39,7 +39,7 @@ class CategorySheet extends ConsumerWidget {
             ),
             if (categories.isEmpty)
               ListTile(
-                leading: Icon(Icons.info_outline),
+                leading: const Icon(Icons.info_outline),
                 title: Text(tr('Belum ada kategori')),
                 subtitle: Text(tr('Buat kategori di bawah untuk mengelompokkan favorit.')),
               ),

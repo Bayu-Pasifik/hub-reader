@@ -124,7 +124,7 @@ List<MangaSource> webcomicsG() => [
                   out.add(SourceChapter(
                     url: href,
                     name: clean(a.text),
-                    uploadedAt: parseLooseDate('${clean(c.querySelector('.post-date')?.text)}'),
+                    uploadedAt: parseLooseDate(clean(c.querySelector('.post-date')?.text)),
                   ));
                 }
                 if (!added) break;

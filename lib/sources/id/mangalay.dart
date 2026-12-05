@@ -2,7 +2,6 @@
 // (Apache-2.0): src/id/mangalay. Blogspot; satu daftar tanpa pencarian server.
 
 import '../../core/i18n/strings.dart';
-import '../filters.dart';
 import '../html_utils.dart';
 import '../models.dart';
 import '../source.dart';

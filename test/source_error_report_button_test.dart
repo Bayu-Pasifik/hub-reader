@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hub_reader/sources/source_exception.dart';
 import 'package:hub_reader/ui/widgets/source_widgets.dart';

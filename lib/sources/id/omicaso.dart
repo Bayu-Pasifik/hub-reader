@@ -5,7 +5,6 @@ import 'package:html/dom.dart';
 
 import '../../core/i18n/strings.dart';
 import '../../core/utils/json.dart';
-import '../filters.dart';
 import '../html_utils.dart';
 import '../models.dart';
 import '../source.dart';
@@ -95,7 +94,7 @@ class OmicasoSource extends HttpSource {
         url: href,
         name: name.isEmpty ? tr('Bab') : name,
         number: parseChapterNumber(name),
-        uploadedAt: DateTime.tryParse((a.querySelector('time')?.attributes['datetime'] ?? '').replaceFirst(' ', 'T') + 'Z')
+        uploadedAt: DateTime.tryParse('${(a.querySelector('time')?.attributes['datetime'] ?? '').replaceFirst(' ', 'T')}Z')
             ?.subtract(const Duration(hours: 7))
             .toLocal(),
       ));

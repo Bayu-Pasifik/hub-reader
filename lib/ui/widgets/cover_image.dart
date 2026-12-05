@@ -2,7 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../../core/net/image_cache.dart';
 import '../theme/neo_brutal.dart';
 import 'retry_scope.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Sampul rasio 3:4.
 class CoverImage extends StatelessWidget {

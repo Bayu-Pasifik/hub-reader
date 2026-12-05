@@ -1,7 +1,7 @@
 import '../../haptics.dart';
 import 'dart:math' show Random, max;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -718,7 +718,7 @@ class _FavoriteActionsSheet extends ConsumerWidget {
             ),
             if (categories.isEmpty)
               ListTile(
-                leading: Icon(Icons.info_outline),
+                leading: const Icon(Icons.info_outline),
                 title: Text(tr('Belum ada kategori')),
                 subtitle: Text(tr('Buat kategori di bawah untuk mengelompokkan favorit.')),
               ),
@@ -820,7 +820,7 @@ class _CategoriesDialog extends ConsumerWidget {
         width: double.maxFinite,
         child: categories.isEmpty
             ? Padding(
-                padding: EdgeInsets.all(16),
+                padding: const EdgeInsets.all(16),
                 child: Text(tr('Belum ada kategori. Kategori jadi tab di halaman Favorit.')),
               )
             : ListView(

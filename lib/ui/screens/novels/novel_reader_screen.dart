@@ -7,7 +7,7 @@ import 'dart:math' as math;
 import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/services.dart';
@@ -981,7 +981,7 @@ class _NovelReaderScreenState extends ConsumerState<NovelReaderScreen> with Sing
                                 icon: const Icon(Icons.format_list_bulleted, size: 18),
                                 label: Text(
                                   index >= 0
-                                      ? trp('Bab {n} dari {total}', {'n': index + 1, 'total': chapters.length}) + (totalPages > 1 ? ' · ' + trp('hal. {p}/{total}', {'p': _page, 'total': totalPages}) : '')
+                                      ? trp('Bab {n} dari {total}', {'n': index + 1, 'total': chapters.length}) + (totalPages > 1 ? ' · ${trp('hal. {p}/{total}', {'p': _page, 'total': totalPages})}' : '')
                                       : tr('Daftar bab'),
                                   textAlign: TextAlign.center,
                                   style: Theme.of(context).textTheme.bodySmall,

@@ -5,7 +5,7 @@ import '../../../core/i18n/strings.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../core/net/image_cache.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart' show SystemChrome, SystemUiMode;
@@ -263,7 +263,7 @@ class _SourceReaderScreenState extends ConsumerState<SourceReaderScreen> {
                     onPressed: next == null ? null : () => _goTo(next),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: [Text(tr('Berikutnya')), Icon(Icons.chevron_right)],
+                      children: [Text(tr('Berikutnya')), const Icon(Icons.chevron_right)],
                     ),
                   ),
                 ],

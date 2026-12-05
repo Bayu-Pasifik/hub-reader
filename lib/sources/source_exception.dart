@@ -103,7 +103,7 @@ class SourceException implements Exception {
         SourceErrorKind.server when statusCode != null && statusCode! >= 520 && statusCode! <= 526 =>
           trp('Server situs tidak merespons ({code} dari Cloudflare). Biasanya situsnya sedang down; coba lagi nanti.', {'code': statusCode}),
         SourceErrorKind.server =>
-          tr('Situs mengembalikan error') + (statusCode != null ? ' ($statusCode)' : '') + '.',
+          '${tr('Situs mengembalikan error')}${statusCode != null ? ' ($statusCode)' : ''}.',
         SourceErrorKind.parse =>
           detail ?? tr('Data tidak ditemukan di halaman. Extension perlu diperbarui.'),
         SourceErrorKind.unknown => detail ?? tr('Kesalahan tak terduga.'),

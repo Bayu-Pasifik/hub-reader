@@ -8,7 +8,6 @@ import 'package:html/parser.dart' show parseFragment;
 
 import '../../core/i18n/strings.dart';
 import '../../core/utils/json.dart';
-import '../filters.dart';
 import '../html_utils.dart';
 import '../models.dart';
 import '../source.dart';

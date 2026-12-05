@@ -175,10 +175,10 @@ class HolotoonSource extends HttpSource {
       author: nonPlaceholder(_author.firstMatch(metadata)?.group(1)),
       artist: nonPlaceholder(_artist.firstMatch(metadata)?.group(1)),
       description: description,
-      genres: [
+      genres: {
         for (final a in root?.querySelectorAll('a[href*="genre="]') ?? const <Element>[])
           if (clean(a.text).isNotEmpty) clean(a.text),
-      ].toSet().toList(),
+      }.toList(),
       thumbnailUrl: attrAbs(
         doc
             .querySelectorAll('img')
