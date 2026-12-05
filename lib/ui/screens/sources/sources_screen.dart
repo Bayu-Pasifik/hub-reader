@@ -282,7 +282,7 @@ class _SourceTile extends ConsumerWidget {
     };
     final detail = health?.detail;
     // Domain di baris sendiri (boleh dua baris) supaya tidak terpotong; status hanya bila bermasalah.
-    final hostLine = host + (overridden ? tr(' (diubah)') : '') + (experimental ? ' · eksperimental' : '');
+    final hostLine = s is LocalSource ? tr('File di perangkat') : host + (overridden ? tr(' (diubah)') : '') + (experimental ? ' · eksperimental' : '');
     final statusLine = status != null && status != HealthStatus.ok
         ? status.label + (detail != null ? ' (${tr(detail)})' : '')
         : null;
