@@ -21,6 +21,8 @@ import {
   Maximize,
   Menu,
   Smartphone,
+  Sliders,
+  Target,
   X,
 } from 'lucide-react'
 import { Button } from './components/ui/button'
@@ -150,6 +152,30 @@ const features = [
     text: 'Antarmuka tersedia dalam bahasa Indonesia dan Inggris. Sumber komik mencakup 16 bahasa.',
   },
   {
+    icon: Download,
+    tone: 'pink',
+    title: 'Pembaruan dalam aplikasi',
+    text: 'Unduh versi baru langsung dari aplikasi, lengkap dengan progres serta cek SHA-256 dan tanda tangan sebelum dipasang.',
+  },
+  {
+    icon: Sliders,
+    tone: 'white',
+    title: 'Profil baca',
+    text: 'Simpan kumpulan pengaturan pembaca dengan nama, lalu terapkan ke seri mana pun. Ada juga mode e-ink hitam-putih.',
+  },
+  {
+    icon: Target,
+    tone: 'sun',
+    title: 'Target membaca harian',
+    text: 'Atur target menit per hari dan pantau kemajuannya di Statistik. Geser bab untuk tandai sudah atau belum dibaca.',
+  },
+  {
+    icon: Smartphone,
+    tone: 'mint',
+    title: 'Widget layar utama',
+    text: 'Widget Lanjut baca dan widget Pembaruan yang menampilkan jumlah bab baru dari favoritmu.',
+  },
+  {
     icon: ShieldCheck,
     tone: 'pink',
     title: 'Privasi terjaga',
@@ -188,6 +214,9 @@ const howItWorks = [
 ]
 
 const updates = [
+  { v: '3.7.0', d: '5 Des 2026', text: 'Pembaruan dalam aplikasi, profil baca, mode e-ink, target membaca harian, widget Pembaruan, dan geser bab untuk tandai dibaca.' },
+  { v: '3.6.1', d: '5 Des 2026', text: 'Bilah pembaca novel kini benar-benar hilang di mode layar penuh.' },
+  { v: '3.6.0', d: '5 Des 2026', text: 'Tab Pembaruan dengan lencana, bab Turnstile lewat WebView, dan penyegaran filter serta daftar sumber.' },
   { v: '3.5.0', d: '21 Nov 2026', text: 'Daftar bab di reader, lanjut bab otomatis, dan penyegaran UI/UX reader.' },
   { v: '3.4.1', d: '20 Nov 2026', text: 'Gambar gagal bisa diketuk untuk dicoba lagi. Landing page hadir.' },
   { v: '3.4.0', d: '18 Nov 2026', text: '15 sumber Inggris baru, puluhan sumber lain, dan ikon aplikasi baru.' },
