@@ -340,6 +340,12 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
             onChanged: (v) => n.update((x) => x.copyWith(pureBlack: v)),
           ),
           SwitchListTile(
+            title: Text(tr('Mode e-ink')),
+            subtitle: Text(tr('Hitam-putih, tanpa animasi dan efek riak. Cocok untuk layar e-paper.')),
+            value: s.eink,
+            onChanged: (v) => n.update((x) => x.copyWith(eink: v)),
+          ),
+          SwitchListTile(
             title: Text(tr('Warna dari wallpaper')),
             subtitle: Text(tr('Material You, perlu Android 12 ke atas')),
             value: s.dynamicColor,

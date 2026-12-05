@@ -45,24 +45,25 @@ class NeoBrutal {
     required Brightness brightness,
     required PageTransitionsTheme transitions,
     bool pureBlack = false,
+    bool eink = false,
   }) {
     final dark = brightness == Brightness.dark;
     final line = ink(brightness);
     // Aksen dibuat pekat dan terang supaya terbaca di samping garis hitam.
     final hsl = HSLColor.fromColor(accent);
-    final primary = hsl
+    final primary = eink ? Colors.black : hsl
         .withSaturation(hsl.saturation.clamp(0.65, 1.0))
         .withLightness(dark ? hsl.lightness.clamp(0.62, 0.72) : hsl.lightness.clamp(0.52, 0.62))
         .toColor();
     final onPrimary = ThemeData.estimateBrightnessForColor(primary) == Brightness.dark ? Colors.white : _ink;
 
-    final bg = dark ? (pureBlack ? Colors.black : const Color(0xFF16140F)) : _paper;
+    final bg = eink ? Colors.white : dark ? (pureBlack ? Colors.black : const Color(0xFF16140F)) : _paper;
     final card = dark ? const Color(0xFF26231B) : Colors.white;
-    final soft = dark ? const Color(0xFF332F24) : const Color(0xFFFFE9A8);
-    final secondary = dark ? const Color(0xFFE0B82E) : _yellow;
+    final soft = eink ? const Color(0xFFE6E6E6) : dark ? const Color(0xFF332F24) : const Color(0xFFFFE9A8);
+    final secondary = eink ? const Color(0xFFD0D0D0) : dark ? const Color(0xFFE0B82E) : _yellow;
     final tertiary = dark ? const Color(0xFFFF8FB1) : const Color(0xFFC2185B);
 
-    final scheme = ColorScheme.fromSeed(seedColor: primary, brightness: brightness).copyWith(
+    final colored = ColorScheme.fromSeed(seedColor: primary, brightness: brightness).copyWith(
       primary: primary,
       onPrimary: onPrimary,
       primaryContainer: soft,
@@ -91,6 +92,32 @@ class NeoBrutal {
       onError: _ink,
     );
 
+    // Mode e-ink: hitam-putih-abu tanpa warna aksen supaya tajam di layar e-paper.
+    const gray = Color(0xFFE6E6E6);
+    final scheme = eink
+        ? colored.copyWith(
+            primary: Colors.black,
+            onPrimary: Colors.white,
+            primaryContainer: gray,
+            onPrimaryContainer: Colors.black,
+            secondary: secondary,
+            onSecondary: Colors.black,
+            secondaryContainer: secondary,
+            onSecondaryContainer: Colors.black,
+            tertiary: Colors.black,
+            onTertiary: Colors.white,
+            tertiaryContainer: gray,
+            onTertiaryContainer: Colors.black,
+            surfaceContainerLowest: Colors.white,
+            surfaceContainerLow: Colors.white,
+            surfaceContainer: Colors.white,
+            surfaceContainerHigh: gray,
+            surfaceContainerHighest: gray,
+            error: Colors.black,
+            onError: Colors.white,
+          )
+        : colored;
+
     final base = ThemeData(brightness: brightness, useMaterial3: true);
     final text = base.textTheme.apply(bodyColor: line, displayColor: line).copyWith(
           headlineLarge: base.textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.w900, color: line),
@@ -116,6 +143,7 @@ class NeoBrutal {
       colorScheme: scheme,
       scaffoldBackgroundColor: bg,
       canvasColor: bg,
+      splashFactory: eink ? NoSplash.splashFactory : null,
       pageTransitionsTheme: transitions,
       textTheme: text,
       primaryTextTheme: text,

@@ -96,10 +96,12 @@ class _HubReaderAppState extends ConsumerState<HubReaderApp> {
         const transitions = PageTransitionsTheme(builders: {
           TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
         });
+        // Mode e-ink: satu tema hitam-putih, tanpa animasi pindah halaman.
         final light = NeoBrutal.build(
           accent: useDynamic ? lightDynamic.primary : s.accent.color,
           brightness: Brightness.light,
-          transitions: transitions,
+          transitions: s.eink ? const PageTransitionsTheme(builders: {TargetPlatform.android: NoPageTransitionsBuilder()}) : transitions,
+          eink: s.eink,
         );
         final dark = NeoBrutal.build(
           accent: useDynamic ? darkDynamic.primary : s.accent.color,
@@ -112,19 +114,37 @@ class _HubReaderAppState extends ConsumerState<HubReaderApp> {
           debugShowCheckedModeBanner: false,
           theme: light,
           darkTheme: dark,
-          themeMode: s.themeMode,
+          themeMode: s.eink ? ThemeMode.light : s.themeMode,
           routerConfig: ref.watch(routerProvider),
-          builder: (context, child) => AppLockGate(
-            child: Stack(
-              children: [
-                // Router tetap hidup di bawah sambutan, jadi tautan dalam & pintasan tidak hilang.
-                Positioned.fill(child: child ?? const SizedBox.shrink()),
-                if (!ref.watch(onboardingDoneProvider)) const Positioned.fill(child: OnboardingScreen()),
-              ],
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: s.eink || MediaQuery.of(context).disableAnimations),
+            child: AppLockGate(
+              child: Stack(
+                children: [
+                  // Router tetap hidup di bawah sambutan, jadi tautan dalam & pintasan tidak hilang.
+                  Positioned.fill(child: child ?? const SizedBox.shrink()),
+                  if (!ref.watch(onboardingDoneProvider)) const Positioned.fill(child: OnboardingScreen()),
+                ],
+              ),
             ),
           ),
         );
       },
     );
   }
+}
+
+/// Pindah halaman tanpa animasi (mode e-ink).
+class NoPageTransitionsBuilder extends PageTransitionsBuilder {
+  const NoPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) =>
+      child;
 }

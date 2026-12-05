@@ -30,6 +30,7 @@ class AppSettings {
   const AppSettings({
     this.themeMode = ThemeMode.system,
     this.pureBlack = false,
+    this.eink = false,
     this.accent = AppAccent.indigo,
     this.dynamicColor = false,
     this.appLock = false,
@@ -50,6 +51,9 @@ class AppSettings {
 
   /// Latar hitam pekat pada tema gelap (hemat baterai di layar OLED).
   final bool pureBlack;
+
+  /// Mode e-ink: tema hitam-putih, tanpa animasi dan efek riak (layar e-paper).
+  final bool eink;
   final AppAccent accent;
 
   /// Warna dari wallpaper (Material You, Android 12+); mengalahkan [accent].
@@ -95,6 +99,7 @@ class AppSettings {
   AppSettings copyWith({
     ThemeMode? themeMode,
     bool? pureBlack,
+    bool? eink,
     AppAccent? accent,
     bool? dynamicColor,
     bool? appLock,
@@ -113,6 +118,7 @@ class AppSettings {
       AppSettings(
         themeMode: themeMode ?? this.themeMode,
         pureBlack: pureBlack ?? this.pureBlack,
+        eink: eink ?? this.eink,
         accent: accent ?? this.accent,
         dynamicColor: dynamicColor ?? this.dynamicColor,
         appLock: appLock ?? this.appLock,
@@ -148,6 +154,7 @@ class AppSettingsNotifier extends Notifier<AppSettings> {
   static const _downloadParallel = 'app.download_parallel.v1';
   static const _downloadAhead = 'app.download_ahead.v1';
   static const _imageCacheMb = 'app.image_cache_mb.v1';
+  static const _eink = 'app.eink.v1';
   static const _language = 'app.language.v1';
 
   @override
@@ -157,6 +164,7 @@ class AppSettingsNotifier extends Notifier<AppSettings> {
     return AppSettings(
       themeMode: ThemeMode.values.where((m) => m.name == p.getString(_theme)).firstOrNull ?? ThemeMode.system,
       pureBlack: p.getBool(_black) ?? false,
+      eink: p.getBool(_eink) ?? false,
       accent: AppAccent.values.where((a) => a.name == p.getString(_accent)).firstOrNull ?? AppAccent.indigo,
       dynamicColor: p.getBool(_dynamic) ?? false,
       appLock: p.getBool(_lock) ?? false,
@@ -186,6 +194,7 @@ class AppSettingsNotifier extends Notifier<AppSettings> {
     final p = ref.read(sharedPreferencesProvider);
     await p.setString(_theme, state.themeMode.name);
     await p.setBool(_black, state.pureBlack);
+    await p.setBool(_eink, state.eink);
     await p.setString(_accent, state.accent.name);
     await p.setBool(_dynamic, state.dynamicColor);
     await p.setBool(_lock, state.appLock);

@@ -443,6 +443,8 @@ const Map<String, String> stringsEn = {
   'Kolom': 'Columns',
   'Kolom: otomatis': 'Columns: auto',
   'Otomatis': 'Auto',
+  'Mode e-ink': 'E-ink mode',
+  'Hitam-putih, tanpa animasi dan efek riak. Cocok untuk layar e-paper.': 'Black and white, no animations or ripples. Suited to e-paper screens.',
   'Target membaca harian': 'Daily reading goal',
   '{n} menit per hari': '{n} minutes per day',
   'Matikan target': 'Turn off goal',
