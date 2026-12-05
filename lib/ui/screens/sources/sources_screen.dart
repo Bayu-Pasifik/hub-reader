@@ -194,6 +194,7 @@ class _SourcesScreenState extends ConsumerState<SourcesScreen> {
             children: [
               SizedBox(
                 height: chipRowHeight(context),
+                child: ScrollEndFade(
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
@@ -216,6 +217,7 @@ class _SourcesScreenState extends ConsumerState<SourcesScreen> {
                         ),
                       ),
                   ],
+                ),
                 ),
               ),
               SizedBox(

@@ -193,7 +193,8 @@ class _NovelSourcesScreenState extends ConsumerState<NovelSourcesScreen> {
       children: [
         SizedBox(
           height: chipRowHeight(context),
-          child: ListView(
+          child: ScrollEndFade(
+            child: ListView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
             children: [
@@ -215,6 +216,7 @@ class _NovelSourcesScreenState extends ConsumerState<NovelSourcesScreen> {
                   ),
                 ),
             ],
+          ),
           ),
         ),
         if (run.running)
