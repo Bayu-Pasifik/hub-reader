@@ -25,6 +25,9 @@ void main() {
     expect(loc('hubreader://other/source/x/manga?url=a'), isNull);
     expect(loc('https://open/source/x/manga?url=a'), isNull);
     expect(loc('hubreader://open/source/x/y/manga?url=a'), isNull);
+    // Tab Pembaruan boleh (widget), tanpa parameter apa pun.
+    expect(loc('hubreader://open/updates'), '/updates');
+    expect(loc('hubreader://open/updates?x=1'), '/updates');
     // Parameter tambahan dibuang.
     expect(loc('hubreader://open/source/x/manga?url=a&evil=1'), '/source/x/manga?url=a');
   });

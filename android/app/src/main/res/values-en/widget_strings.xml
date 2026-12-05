@@ -4,4 +4,8 @@
     <string name="widget_description">Continue the chapter you read last</string>
     <string name="widget_empty_title">Nothing read yet</string>
     <string name="widget_empty_subtitle">Open Hub Reader to get started</string>
+    <string name="widget_updates_label">UPDATES</string>
+    <string name="widget_updates_description">Number of new chapters from favorites</string>
+    <string name="widget_updates_none">No new chapters</string>
+    <string name="widget_updates_hint">Tap to open Updates</string>
 </resources>

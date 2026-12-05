@@ -4,4 +4,8 @@
     <string name="widget_description">Lanjutkan bab terakhir yang dibaca</string>
     <string name="widget_empty_title">Belum ada bacaan</string>
     <string name="widget_empty_subtitle">Buka Hub Reader untuk mulai</string>
+    <string name="widget_updates_label">PEMBARUAN</string>
+    <string name="widget_updates_description">Jumlah bab baru dari favorit</string>
+    <string name="widget_updates_none">Belum ada bab baru</string>
+    <string name="widget_updates_hint">Ketuk untuk membuka Pembaruan</string>
 </resources>

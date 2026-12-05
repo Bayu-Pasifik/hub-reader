@@ -55,6 +55,17 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/continue_widget_info"/>
         </receiver>
+        <!-- Widget layar utama "Pembaruan" -->
+        <receiver
+            android:name=".UpdatesWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/updates_widget_info"/>
+        </receiver>
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.updates"

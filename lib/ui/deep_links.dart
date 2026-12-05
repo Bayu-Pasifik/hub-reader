@@ -20,6 +20,8 @@ abstract final class DeepLinks {
     RegExp(r'^/source/[^/]+/read$'): ['manga', 'chapter'],
     RegExp(r'^/novel/[^/]+/info$'): ['path'],
     RegExp(r'^/novel/[^/]+/read$'): ['novel', 'chapter'],
+    // Tab Pembaruan (widget layar utama); tanpa parameter.
+    RegExp(r'^/updates$'): [],
   };
 
   /// Lokasi rute (mis. hasil `sourceMangaLocation`) → tautan aplikasi.
@@ -38,7 +40,7 @@ abstract final class DeepLinks {
       final query = uri.queryParameters;
       // Parameter wajib harus ada; parameter lain dibuang.
       if (e.value.any((k) => (query[k] ?? '').isEmpty)) return null;
-      return Uri(path: path, queryParameters: {for (final k in e.value) k: query[k]!}).toString();
+      return Uri(path: path, queryParameters: e.value.isEmpty ? null : {for (final k in e.value) k: query[k]!}).toString();
     }
     return null;
   }

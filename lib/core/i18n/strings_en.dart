@@ -444,6 +444,8 @@ const Map<String, String> stringsEn = {
   'Kolom: otomatis': 'Columns: auto',
   'Otomatis': 'Auto',
   'Tutup': 'Close',
+  'PEMBARUAN': 'UPDATES',
+  'Ketuk untuk membuka Pembaruan': 'Tap to open Updates',
   'Profil baca': 'Reading profile',
   'Terapkan atau simpan kumpulan pengaturan': 'Apply or save a set of settings',
   'Simpan sebagai profil': 'Save as profile',

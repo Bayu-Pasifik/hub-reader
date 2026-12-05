@@ -8,6 +8,7 @@ import 'core/update/app_update.dart';
 import 'data/models/source_library.dart';
 import 'state/app_settings_provider.dart';
 import 'state/home_widget_sync.dart';
+import 'state/library_updates_provider.dart';
 import 'state/onboarding_provider.dart';
 import 'state/source_library_providers.dart';
 import 'ui/widgets/library_routing.dart';
@@ -49,12 +50,17 @@ class _HubReaderAppState extends ConsumerState<HubReaderApp> {
     // Tautan hubreader:// (lihat DeepLinks): buka di atas tab yang aktif.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ReaderBridge.setSecure(ref.read(appSettingsProvider).secureScreen);
-      DeepLinks.listen((location) => ref.read(routerProvider).push(location));
+      DeepLinks.listen((location) {
+        final router = ref.read(routerProvider);
+        // Tab Pembaruan adalah cabang shell: pindah tab, jangan ditumpuk.
+        location == '/updates' ? router.go(location) : router.push(location);
+      });
       AppShortcuts.init((location, isTab) {
         final router = ref.read(routerProvider);
         isTab ? router.go(location) : router.push(location);
       });
       _syncHomeWidget(ref.read(sourceHistoryProvider));
+      HomeWidgetSync.updateUpdates(ref.read(libraryUpdatesProvider).unseen);
       // Lanjutkan antrean unduhan yang tersimpan dari sesi sebelumnya.
       ref.read(downloadQueueProvider);
       // Bersihkan unduhan bab yang sudah dibaca (bila pengaturan aktif).
@@ -86,6 +92,7 @@ class _HubReaderAppState extends ConsumerState<HubReaderApp> {
   @override
   Widget build(BuildContext context) {
     ref.listen(sourceHistoryProvider, (_, next) => _syncHomeWidget(next));
+    ref.listen(libraryUpdatesProvider.select((s) => s.unseen), (_, n) => HomeWidgetSync.updateUpdates(n));
     ref.listen(appSettingsProvider.select((x) => x.secureScreen), (_, on) => ReaderBridge.setSecure(on));
     final s = ref.watch(appSettingsProvider);
     return DynamicColorBuilder(

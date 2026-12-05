@@ -23,6 +23,24 @@ abstract final class HomeWidgetSync {
   }
 
   /// Teks tetap widget mengikuti bahasa aplikasi (bukan bahasa sistem).
+  static const _updatesName = 'UpdatesWidgetProvider';
+
+  /// Widget "Pembaruan": [count] bab baru yang belum dilihat (0 = kosong).
+  static Future<void> updateUpdates(int count) async {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      await HomeWidget.saveWidgetData<String>('updates_label', tr('PEMBARUAN'));
+      await HomeWidget.saveWidgetData<String>(
+        'updates_title',
+        count > 0 ? trp('{n} bab baru', {'n': count}) : tr('Belum ada bab baru'),
+      );
+      await HomeWidget.saveWidgetData<String>('updates_subtitle', tr('Ketuk untuk membuka Pembaruan'));
+      await HomeWidget.updateWidget(androidName: _updatesName);
+    } on Object {
+      // widget opsional
+    }
+  }
+
   static Future<void> _saveLabels() async {
     await HomeWidget.saveWidgetData<String>('widget_label', tr('LANJUT BACA'));
     await HomeWidget.saveWidgetData<String>('widget_empty_title', tr('Belum ada bacaan'));
