@@ -206,7 +206,7 @@ class _ComicGlobalSearchScreenState extends ConsumerState<ComicGlobalSearchScree
           controller: _controller,
           autofocus: widget.initialQuery.isEmpty,
           textInputAction: TextInputAction.search,
-          decoration: InputDecoration(hintText: tr('Cari komik di semua sumber…'), border: InputBorder.none),
+          decoration: InputDecoration(hintText: tr('Cari komik…'), border: InputBorder.none),
           onSubmitted: (_) => _search(),
         ),
         actions: [

@@ -339,6 +339,8 @@ const Map<String, String> stringsEn = {
   'Cari di server': 'Search on server',
   'Katalog kosong': 'Catalog is empty',
   'Muat lagi': 'Load more',
+  'Cari komik…': 'Search comics…',
+  'Cari novel…': 'Search novels…',
   'Cari komik di semua sumber…': 'Search comics in all sources…',
   'Belum ada unduhan': 'No downloads yet',
   'Ketuk ikon unduh di daftar bab untuk menyimpan bab agar bisa dibaca offline.': 'Tap the download icon in the chapter list to save chapters for offline reading.',
