@@ -1,3 +1,4 @@
+import '../../widgets/swatch_button.dart';
 import 'dart:async';
 import '../../../core/i18n/strings.dart';
 import 'dart:io' show Directory;
@@ -1227,8 +1228,10 @@ class _ReaderSettingsSheet extends ConsumerWidget {
           children: [
             SizedBox(width: 110, child: Text(label)),
             Expanded(
-              child: Wrap(spacing: 8, runSpacing: 8, children: [
-                GestureDetector(
+              child: Wrap(spacing: 0, runSpacing: 0, children: [
+                SwatchButton(
+                  label: tr('Otomatis'),
+                  selected: current == null,
                   onTap: () => onPick(null),
                   child: Container(
                     width: 28,
@@ -1242,7 +1245,9 @@ class _ReaderSettingsSheet extends ConsumerWidget {
                   ),
                 ),
                 for (final c in swatches)
-                  GestureDetector(
+                  SwatchButton(
+                    label: trp('Warna {hex}', {'hex': (c & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}),
+                    selected: current == c,
                     onTap: () => onPick(c),
                     child: Container(
                       width: 28,

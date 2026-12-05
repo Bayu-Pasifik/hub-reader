@@ -441,6 +441,8 @@ const Map<String, String> stringsEn = {
   'Kolom': 'Columns',
   'Kolom: otomatis': 'Columns: auto',
   'Otomatis': 'Auto',
+  'Warna {hex}': 'Color {hex}',
+  '{n} bab belum dibaca': '{n} unread chapters',
   'Baca acak': 'Random pick',
   'Aturan pembaruan': 'Update rules',
   'Lewati seri yang sudah tamat': 'Skip completed series',

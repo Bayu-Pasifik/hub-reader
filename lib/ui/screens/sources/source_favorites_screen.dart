@@ -377,10 +377,14 @@ class _FavoriteTile extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
-  Widget _badge(ThemeData theme) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        decoration: BoxDecoration(color: theme.colorScheme.primary, borderRadius: BorderRadius.circular(6)),
-        child: Text('$count', style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onPrimary)),
+  Widget _badge(ThemeData theme) => Semantics(
+        label: trp('{n} bab belum dibaca', {'n': count}),
+        excludeSemantics: true,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(color: theme.colorScheme.primary, borderRadius: BorderRadius.circular(6)),
+          child: Text('$count', style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onPrimary)),
+        ),
       );
 
   @override
@@ -430,7 +434,14 @@ class _FavoriteTile extends StatelessWidget {
       ],
     );
 
-    return InkWell(
+    // Satu simpul semantik per kartu: "judul, sumber, N bab belum dibaca".
+    return Semantics(
+      button: true,
+      label: [item.title, subtitle, if (count > 0) trp('{n} bab belum dibaca', {'n': count})].join(', '),
+      excludeSemantics: true,
+      onTap: onTap,
+      onLongPress: onLongPress,
+      child: InkWell(
       borderRadius: BorderRadius.circular(8),
       onTap: onTap,
       onLongPress: onLongPress,
@@ -451,6 +462,7 @@ class _FavoriteTile extends StatelessWidget {
               ],
             )
           : cover,
+    ),
     );
   }
 }
