@@ -46,3 +46,36 @@ class RecentSourcesNotifier extends Notifier<List<String>> {
 
 final recentComicSourcesProvider =
     NotifierProvider<RecentSourcesNotifier, List<String>>(() => RecentSourcesNotifier('sources.recent.v1'));
+
+/// Kata kunci pencarian terakhir (terbaru di depan), untuk jalan pintas di layar cari.
+class RecentQueriesNotifier extends Notifier<List<String>> {
+  RecentQueriesNotifier(this._key);
+
+  static const maxEntries = 8;
+
+  final String _key;
+
+  @override
+  List<String> build() => ref.watch(sharedPreferencesProvider).getStringList(_key) ?? const [];
+
+  Future<void> add(String query) async {
+    final q = query.trim();
+    if (q.isEmpty) return;
+    final next = [q, ...state.where((e) => e.toLowerCase() != q.toLowerCase())].take(maxEntries).toList();
+    state = next;
+    await ref.read(sharedPreferencesProvider).setStringList(_key, next);
+  }
+
+  Future<void> remove(String query) async {
+    state = [...state.where((e) => e != query)];
+    await ref.read(sharedPreferencesProvider).setStringList(_key, state);
+  }
+
+  Future<void> clear() async {
+    state = const [];
+    await ref.read(sharedPreferencesProvider).remove(_key);
+  }
+}
+
+final recentComicSearchesProvider =
+    NotifierProvider<RecentQueriesNotifier, List<String>>(() => RecentQueriesNotifier('comics.searches.v1'));

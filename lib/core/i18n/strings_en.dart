@@ -61,6 +61,8 @@ const Map<String, String> stringsEn = {
   'Kelola kategori': 'Manage categories',
   'Ganti nama': 'Rename',
   'Hapus semua': 'Delete all',
+  'Pencarian terakhir': 'Recent searches',
+  'Cari di banyak sumber sekaligus': 'Search many sources at once',
   'Sistem': 'System',
   'Terang': 'Light',
   'Gelap': 'Dark',
