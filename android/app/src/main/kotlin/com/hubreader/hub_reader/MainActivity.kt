@@ -40,6 +40,44 @@ class MainActivity : FlutterFragmentActivity() {
     private fun linkOf(intent: Intent?): String? =
         if (intent?.action == Intent.ACTION_VIEW && intent.data?.scheme == "hubreader") intent.dataString else null
 
+    @Suppress("DEPRECATION")
+    private fun installApk(path: String?): String {
+        try {
+            val file = java.io.File(path ?: return "invalid")
+            val dir = java.io.File(cacheDir, "updates").canonicalPath
+            if (!file.isFile || !file.canonicalPath.startsWith(dir + java.io.File.separator)) return "invalid"
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
+                startActivity(
+                    Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+                )
+                return "permission"
+            }
+            val flags = if (Build.VERSION.SDK_INT >= 28) android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
+            else android.content.pm.PackageManager.GET_SIGNATURES
+            val archive = packageManager.getPackageArchiveInfo(file.path, flags) ?: return "invalid"
+            val own = packageManager.getPackageInfo(packageName, flags)
+            if (archive.packageName != packageName) return "invalid"
+            fun sigs(p: android.content.pm.PackageInfo): Set<String> =
+                if (Build.VERSION.SDK_INT >= 28) {
+                    (p.signingInfo?.apkContentsSigners ?: emptyArray()).map { it.toCharsString() }.toSet()
+                } else (p.signatures ?: emptyArray()).map { it.toCharsString() }.toSet()
+            val a = sigs(archive)
+            if (a.isEmpty() || a != sigs(own)) return "signature"
+            val newCode = if (Build.VERSION.SDK_INT >= 28) archive.longVersionCode else archive.versionCode.toLong()
+            val oldCode = if (Build.VERSION.SDK_INT >= 28) own.longVersionCode else own.versionCode.toLong()
+            if (newCode <= oldCode) return "older"
+            val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.updates", file)
+            startActivity(
+                Intent(Intent.ACTION_VIEW)
+                    .setDataAndType(uri, "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            return "ok"
+        } catch (e: Exception) {
+            return "error"
+        }
+    }
+
     /// Tombol volume dipakai pembaca novel untuk menggulir.
     private var interceptVolume = false
 
@@ -121,6 +159,9 @@ class MainActivity : FlutterFragmentActivity() {
                             }
                         }
                     }
+                    // Pasang APK pembaruan dari <cache>/updates. Hasil: ok | permission |
+                    // signature | older | invalid | error.
+                    "installApk" -> result.success(installApk(call.arguments as? String))
                     else -> result.notImplemented()
                 }
             }

@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:pointycastle/export.dart' show SHA256Digest;
 
 /// Rilis terbaru di GitHub.
 class AppRelease {
@@ -13,6 +17,17 @@ class AppRelease {
   /// APK yang dilampirkan CI untuk ABI perangkat ini (`hub-reader-<versi>-<abi>.apk`),
   /// atau APK universal (`hub-reader-<versi>.apk`) untuk rilis lama.
   final Uri apk;
+
+  /// Berkas hash SHA-256 di samping APK (`<apk>.sha256`).
+  Uri get checksum => apk.replace(path: '${apk.path}.sha256');
+}
+
+/// Unduhan pembaruan gagal diverifikasi (mis. `checksum`).
+class UpdateException implements Exception {
+  const UpdateException(this.code);
+  final String code;
+  @override
+  String toString() => 'UpdateException($code)';
 }
 
 /// Cek pembaruan dari GitHub Releases.
@@ -111,6 +126,94 @@ abstract final class AppUpdate {
       return null;
     } on PlatformException {
       return null;
+    }
+  }
+
+
+  /// Folder unduhan APK pembaruan: `<cache>/updates` (dipetakan FileProvider di Android).
+  static Future<Directory> updatesDir() async {
+    final base = await getTemporaryDirectory();
+    final dir = Directory('${base.path}${Platform.pathSeparator}updates');
+    await dir.create(recursive: true);
+    return dir;
+  }
+
+  /// Hapus APK pembaruan lama supaya cache tidak menumpuk.
+  static Future<void> cleanup() async {
+    try {
+      final dir = await updatesDir();
+      await for (final e in dir.list()) {
+        if (e is File) await e.delete();
+      }
+    } on Object {
+      // Tidak kritis.
+    }
+  }
+
+  /// SHA-256 berkas (heksa huruf kecil), dibaca bertahap.
+  static Future<String> sha256Of(File file) async {
+    final digest = SHA256Digest();
+    await for (final chunk in file.openRead()) {
+      digest.update(Uint8List.fromList(chunk), 0, chunk.length);
+    }
+    final out = Uint8List(digest.digestSize);
+    digest.doFinal(out, 0);
+    return out.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+  }
+
+  /// Hash dari berkas `.sha256` (`<hash>  <nama>`), atau null bila tidak valid.
+  static String? parseChecksum(String text) {
+    final m = RegExp(r'\b([0-9a-fA-F]{64})\b').firstMatch(text);
+    return m?.group(1)?.toLowerCase();
+  }
+
+  /// Unduh APK rilis ke folder cache dan cocokkan SHA-256 (bila rilis
+  /// menyertakan berkas `.sha256`; rilis lama tidak punya, jadi dilewati).
+  /// Melempar [UpdateException] bila berkas rusak.
+  static Future<File> download(
+    AppRelease release, {
+    void Function(int received, int total)? onProgress,
+    CancelToken? cancel,
+    Dio? dio,
+    Directory? dir,
+  }) async {
+    final client = dio ?? Dio(BaseOptions(connectTimeout: const Duration(seconds: 15)));
+    final folder = dir ?? await updatesDir();
+    final file = File('${folder.path}${Platform.pathSeparator}${release.apk.pathSegments.last}');
+    String? expected;
+    try {
+      final res = await client.getUri<String>(
+        release.checksum,
+        options: Options(responseType: ResponseType.plain, receiveTimeout: const Duration(seconds: 10)),
+      );
+      expected = parseChecksum(res.data ?? '');
+    } on DioException {
+      expected = null; // Rilis lama / tidak ada berkas hash.
+    }
+    await client.downloadUri(
+      release.apk,
+      file.path,
+      cancelToken: cancel,
+      onReceiveProgress: onProgress,
+      options: Options(receiveTimeout: const Duration(minutes: 5)),
+    );
+    if (expected != null && await sha256Of(file) != expected) {
+      await file.delete();
+      throw const UpdateException('checksum');
+    }
+    return file;
+  }
+
+  /// Serahkan APK ke pemasang sistem. Hasil: `ok`, `permission` (izin
+  /// "pasang aplikasi tak dikenal" belum ada), `signature` (tanda tangan beda),
+  /// `older`, `invalid`, atau `error`.
+  static Future<String> install(File file) async {
+    try {
+      return await _channel.invokeMethod<String>('installApk', file.path) ?? 'error';
+    } on MissingPluginException {
+      return 'error';
+    } on PlatformException {
+      return 'error';
     }
   }
 

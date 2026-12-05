@@ -1,3 +1,7 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hub_reader/core/update/app_update.dart';
 import 'package:hub_reader/data/local/backup.dart';
@@ -108,4 +112,68 @@ void main() {
       expect(keys, contains('app.check_updates.v1'));
     });
   });
+
+  group('unduhan pembaruan', () {
+    test('checksum URL berdampingan dengan APK', () {
+      final r = AppUpdate.releaseFor('v3.7.0', abi: 'arm64-v8a');
+      expect(r.checksum.toString(), '${r.apk}.sha256');
+    });
+
+    test('parseChecksum membaca format sha256sum', () {
+      const h = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+      expect(AppUpdate.parseChecksum('$h  hub-reader-3.7.0-arm64-v8a.apk\n'), h);
+      expect(AppUpdate.parseChecksum(h.toUpperCase()), h);
+      expect(AppUpdate.parseChecksum('<html>404</html>'), isNull);
+    });
+
+    test('sha256Of cocok dengan nilai standar', () async {
+      final dir = await Directory.systemTemp.createTemp('upd');
+      addTearDown(() => dir.delete(recursive: true));
+      final f = File('${dir.path}/a.bin')..writeAsBytesSync('abc'.codeUnits);
+      expect(await AppUpdate.sha256Of(f), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+    });
+
+    test('download menolak berkas yang hash-nya tidak cocok', () async {
+      final dir = await Directory.systemTemp.createTemp('upd');
+      addTearDown(() => dir.delete(recursive: true));
+      final release = AppUpdate.releaseFor('v3.7.0', abi: 'arm64-v8a');
+      final dio = Dio()
+        ..httpClientAdapter = _FakeAdapter({
+          release.checksum.toString(): '${'0' * 64}  x.apk',
+          release.apk.toString(): 'abc',
+        });
+      await expectLater(AppUpdate.download(release, dio: dio, dir: dir), throwsA(isA<UpdateException>()));
+      expect(dir.listSync(), isEmpty);
+    });
+
+    test('download berhasil bila hash cocok dan tetap jalan tanpa berkas hash', () async {
+      final dir = await Directory.systemTemp.createTemp('upd');
+      addTearDown(() => dir.delete(recursive: true));
+      final release = AppUpdate.releaseFor('v3.7.0', abi: 'arm64-v8a');
+      const good = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
+      final ok = Dio()
+        ..httpClientAdapter = _FakeAdapter({release.checksum.toString(): '$good  x', release.apk.toString(): 'abc'});
+      expect((await AppUpdate.download(release, dio: ok, dir: dir)).existsSync(), isTrue);
+      final noHash = Dio()..httpClientAdapter = _FakeAdapter({release.apk.toString(): 'abc'});
+      expect((await AppUpdate.download(release, dio: noHash, dir: dir)).existsSync(), isTrue);
+    });
+  });
+}
+
+/// Adapter Dio palsu: URL tak dikenal dijawab 404.
+class _FakeAdapter implements HttpClientAdapter {
+  _FakeAdapter(this.bodies);
+  final Map<String, String> bodies;
+
+  @override
+  Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
+    final body = bodies[options.uri.toString()];
+    if (body == null) return ResponseBody.fromString('nf', 404);
+    return ResponseBody.fromString(body, 200, headers: {
+      Headers.contentLengthHeader: ['${body.length}'],
+    });
+  }
+
+  @override
+  void close({bool force = false}) {}
 }

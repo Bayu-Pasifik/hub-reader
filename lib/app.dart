@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/platform/reader_bridge.dart';
 import 'core/net/image_cache.dart';
+import 'core/update/app_update.dart';
 import 'data/models/source_library.dart';
 import 'state/app_settings_provider.dart';
 import 'state/home_widget_sync.dart';
@@ -60,6 +61,8 @@ class _HubReaderAppState extends ConsumerState<HubReaderApp> {
       ref.read(downloadIndexProvider.notifier).purgeRead().ignore();
       // Tunda sebentar supaya tidak bersaing dengan pemuatan layar pertama.
       Future<void>.delayed(const Duration(seconds: 8), _trimImageCache);
+      // APK pembaruan yang sudah terpasang tidak perlu disimpan.
+      AppUpdate.cleanup().ignore();
       // Rilis baru di GitHub (paling sering sekali sehari).
       autoCheckForUpdates(() => ref.read(routerProvider).routerDelegate.navigatorKey.currentContext, ref).ignore();
     });
