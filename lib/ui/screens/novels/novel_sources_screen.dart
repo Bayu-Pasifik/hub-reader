@@ -296,7 +296,9 @@ class _NovelSourcesScreenState extends ConsumerState<NovelSourcesScreen> {
                           onTap: () => context.push(novelBrowseLocation(p.id)),
                         );
                       }
-                      return _PluginTile(plugin: p, health: health[p.id], pinned: pinned.contains(p.id));
+                      // Kode bahasa hanya perlu bila baris tidak berada di bawah header bahasanya sendiri.
+                      final showLang = pinned.contains(p.id) || (query.isEmpty && used.contains(p));
+                      return _PluginTile(plugin: p, health: health[p.id], pinned: pinned.contains(p.id), showLang: showLang);
                     },
                   ),
                 ),
@@ -307,11 +309,12 @@ class _NovelSourcesScreenState extends ConsumerState<NovelSourcesScreen> {
 }
 
 class _PluginTile extends ConsumerWidget {
-  const _PluginTile({required this.plugin, required this.health, required this.pinned});
+  const _PluginTile({required this.plugin, required this.health, required this.pinned, required this.showLang});
 
   final NovelPluginInfo plugin;
   final SourceHealth? health;
   final bool pinned;
+  final bool showLang;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -354,7 +357,7 @@ class _PluginTile extends ConsumerWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(p.lang.toUpperCase(), style: Theme.of(context).textTheme.labelSmall),
+          if (showLang) Text(p.lang.toUpperCase(), style: Theme.of(context).textTheme.labelSmall),
           IconButton(
             tooltip: pinned ? tr('Lepas sematan') : tr('Sematkan'),
             isSelected: pinned,
