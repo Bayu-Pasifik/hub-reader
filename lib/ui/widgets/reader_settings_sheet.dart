@@ -1,3 +1,4 @@
+import 'reader_profiles.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -124,6 +125,12 @@ class _ReaderSettingsSheet extends ConsumerWidget {
               ),
               value: perSeries,
               onChanged: setPerSeries,
+            ),
+            ListTile(
+              leading: const Icon(Icons.tune),
+              title: Text(tr('Profil baca')),
+              subtitle: Text(tr('Terapkan atau simpan kumpulan pengaturan')),
+              onTap: () => showReaderProfiles(context, ref, seriesKey),
             ),
             const Divider(),
             Padding(

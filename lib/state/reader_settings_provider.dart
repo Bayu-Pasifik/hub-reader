@@ -467,3 +467,57 @@ final effectiveReaderProvider = Provider.family<EffectiveReader, String>((ref, s
     perSeries: override != null,
   );
 });
+
+/// Profil baca bernama (mis. "Webtoon malam"): kumpulan pengaturan yang bisa
+/// diterapkan ke seri mana pun lewat [SeriesReaderOverridesNotifier].
+final readerProfilesProvider =
+    NotifierProvider<ReaderProfilesNotifier, Map<String, SeriesReaderOverride>>(ReaderProfilesNotifier.new);
+
+class ReaderProfilesNotifier extends Notifier<Map<String, SeriesReaderOverride>> {
+  static const _key = 'reader.profiles.v1';
+  static const maxProfiles = 20;
+  static const maxNameLength = 30;
+
+  @override
+  Map<String, SeriesReaderOverride> build() {
+    final raw = ref.watch(sharedPreferencesProvider).getString(_key);
+    if (raw == null) return const {};
+    try {
+      final map = jsonDecode(raw) as Map;
+      return {
+        for (final e in map.entries)
+          '${e.key}': SeriesReaderOverride.fromJson(Map<String, Object?>.from(e.value as Map)),
+      };
+    } on Object {
+      return const {};
+    }
+  }
+
+  /// Nama yang bersih (spasi dirapikan, dipotong); kosong bila tidak valid.
+  static String cleanName(String raw) {
+    final n = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
+    return n.length > maxNameLength ? n.substring(0, maxNameLength).trim() : n;
+  }
+
+  /// Simpan (atau timpa) profil. false bila nama kosong atau batas profil tercapai.
+  Future<bool> save(String name, SeriesReaderOverride profile) async {
+    final n = cleanName(name);
+    if (n.isEmpty) return false;
+    if (!state.containsKey(n) && state.length >= maxProfiles) return false;
+    await _write({...state, n: profile});
+    return true;
+  }
+
+  Future<void> remove(String name) async {
+    if (!state.containsKey(name)) return;
+    await _write({...state}..remove(name));
+  }
+
+  Future<void> _write(Map<String, SeriesReaderOverride> next) async {
+    state = next;
+    await ref.read(sharedPreferencesProvider).setString(
+          _key,
+          jsonEncode({for (final e in next.entries) e.key: e.value.toJson()}),
+        );
+  }
+}

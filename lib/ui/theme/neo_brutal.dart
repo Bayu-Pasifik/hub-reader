@@ -349,7 +349,8 @@ class NeoBrutal {
         ),
       ),
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStatePropertyAll(line),
+        // E-ink: trek terpilih hitam, jadi bulatannya putih supaya tetap terlihat.
+        thumbColor: WidgetStateProperty.resolveWith((s) => eink && s.contains(WidgetState.selected) ? Colors.white : line),
         trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? primary : card),
         trackOutlineColor: WidgetStatePropertyAll(line),
         trackOutlineWidth: const WidgetStatePropertyAll(2.5),
