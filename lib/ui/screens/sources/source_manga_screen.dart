@@ -56,12 +56,39 @@ class _SourceMangaScreenState extends ConsumerState<SourceMangaScreen> {
   /// Sebelumnya judul app bar selalu tampil dan terpotong, padahal sama dengan judul di header.
   bool _headerScrolledOut = false;
 
+  /// Tombol Mulai baca/Lanjutkan menyingkir saat daftar bab digulir ke bawah dan muncul lagi
+  /// saat digulir ke atas, supaya tidak menutupi tombol unduh di baris bab.
+  bool _fabVisible = true;
+
   bool _onScroll(ScrollNotification n) {
     if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
     final past = n.metrics.pixels > 220;
-    if (past != _headerScrolledOut) setState(() => _headerScrolledOut = past);
+    var fab = _fabVisible;
+    if (n is ScrollUpdateNotification) {
+      final delta = n.scrollDelta ?? 0;
+      if (delta > 4) fab = false;
+      if (delta < -4 || n.metrics.pixels <= 0) fab = true;
+    }
+    if (past != _headerScrolledOut || fab != _fabVisible) {
+      setState(() {
+        _headerScrolledOut = past;
+        _fabVisible = fab;
+      });
+    }
     return false;
   }
+
+  Widget? _hideOnScroll(Widget? fab) => fab == null
+      ? null
+      : IgnorePointer(
+          ignoring: !_fabVisible,
+          child: AnimatedSlide(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOut,
+            offset: _fabVisible ? Offset.zero : const Offset(0, 2),
+            child: AnimatedOpacity(duration: const Duration(milliseconds: 180), opacity: _fabVisible ? 1 : 0, child: fab),
+          ),
+        );
 
   String get _seriesId => '${widget.sourceId}|${widget.url}';
 
@@ -461,7 +488,7 @@ class _SourceMangaScreenState extends ConsumerState<SourceMangaScreen> {
           );
         },
       ),
-      floatingActionButton: switch (loaded) {
+      floatingActionButton: _hideOnScroll(switch (loaded) {
         final SourceMangaDetails manga when manga.chapters.isNotEmpty => lastRead != null
             ? FloatingActionButton.extended(
                 onPressed: () => _openChapter(lastRead.chapterUrl),
@@ -479,7 +506,7 @@ class _SourceMangaScreenState extends ConsumerState<SourceMangaScreen> {
                 label: Text(tr('Mulai baca')),
               ),
         _ => null,
-      },
+      }),
     );
   }
 
