@@ -167,7 +167,7 @@ class _ReaderSettingsSheet extends ConsumerWidget {
             ListTile(
               title: Text(tr('Efek pindah halaman')),
               subtitle: Text(tr('Mode per halaman')),
-              trailing: DropdownButton<PageTransitionStyle>(
+              trailing: _SideDropdown<PageTransitionStyle>(
                 value: shown.transition,
                 onChanged: (v) {
                   if (v != null) editDisplay((d) => d.copyWith(transition: v));
@@ -192,7 +192,7 @@ class _ReaderSettingsSheet extends ConsumerWidget {
             ListTile(
               title: Text(tr('Pra-muat halaman')),
               subtitle: Text(tr('Mode per halaman: halaman di depan dimuat lebih dulu')),
-              trailing: DropdownButton<int>(
+              trailing: _SideDropdown<int>(
                 value: global.preload,
                 onChanged: (v) {
                   if (v != null) setDisplay(global.copyWith(preload: v));
@@ -204,7 +204,7 @@ class _ReaderSettingsSheet extends ConsumerWidget {
             ),
             ListTile(
               title: Text(tr('Orientasi layar')),
-              trailing: DropdownButton<ReaderOrientation>(
+              trailing: _SideDropdown<ReaderOrientation>(
                 value: shown.orientation,
                 onChanged: (v) {
                   if (v != null) editDisplay((d) => d.copyWith(orientation: v));
@@ -324,4 +324,20 @@ class _ReaderSettingsSheet extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Dropdown di sisi kanan ListTile. Lebarnya dibatasi supaya di font sistem besar
+/// tidak memakan seluruh lebar tile (judul tidak kebagian ruang -> error layout).
+class _SideDropdown<T> extends StatelessWidget {
+  const _SideDropdown({required this.value, required this.onChanged, required this.items});
+
+  final T value;
+  final ValueChanged<T?> onChanged;
+  final List<DropdownMenuItem<T>> items;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 150),
+        child: DropdownButton<T>(isExpanded: true, value: value, onChanged: onChanged, items: items),
+      );
 }
