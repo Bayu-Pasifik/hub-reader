@@ -268,7 +268,12 @@ class _SourceMangaScreenState extends ConsumerState<SourceMangaScreen> {
             : AnimatedOpacity(
                 duration: const Duration(milliseconds: 150),
                 opacity: _headerScrolledOut && MediaQuery.sizeOf(context).width < twoPaneBreakpoint ? 1 : 0,
-                child: Text(loaded.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                child: Text(
+                  loaded.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 18),
+                ),
               ),
         actions: [
           if (loaded != null)
