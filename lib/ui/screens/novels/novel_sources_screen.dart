@@ -324,11 +324,12 @@ class _PluginTile extends ConsumerWidget {
       null => (null, null),
     };
     final detail = health?.detail;
-    final info = [
+    // Domain + versi di baris sendiri; status hanya bila bermasalah, di baris terpisah
+    // supaya tidak memotong domain.
+    final hostLine = [if (p.host.isNotEmpty) p.host, 'v${p.version}'].join(' · ');
+    final problemLine = [
       if (p.orphaned) tr('Hilang dari repo, tersimpan di HP'),
-      if (status != null) status.label + (status != HealthStatus.ok && detail != null ? ' (${tr(detail)})' : ''),
-      if (p.host.isNotEmpty) p.host,
-      'v${p.version}',
+      if (status != null && status != HealthStatus.ok) status.label + (detail != null ? ' (${tr(detail)})' : ''),
     ].join(' · ');
     final subtitleColor = color ?? (p.orphaned ? Colors.orange.shade700 : null);
     final tile = ListTile(
@@ -340,7 +341,14 @@ class _PluginTile extends ConsumerWidget {
         child: _PluginIcon(url: p.iconUrl),
       ),
       title: Text(p.name),
-      subtitle: Text(info, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: subtitleColor)),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(hostLine, maxLines: 1, overflow: TextOverflow.ellipsis),
+          if (problemLine.isNotEmpty)
+            Text(problemLine, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: subtitleColor)),
+        ],
+      ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

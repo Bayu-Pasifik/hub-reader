@@ -279,11 +279,11 @@ class _SourceTile extends ConsumerWidget {
       null => (null, null),
     };
     final detail = health?.detail;
-    final info = [
-      if (status != null) status.label + (status != HealthStatus.ok && detail != null ? ' (${tr(detail)})' : ''),
-      host + (overridden ? tr(' (diubah)') : ''),
-      if (experimental) 'eksperimental',
-    ].join(' · ');
+    // Domain di baris sendiri (boleh dua baris) supaya tidak terpotong; status hanya bila bermasalah.
+    final hostLine = host + (overridden ? tr(' (diubah)') : '') + (experimental ? ' · eksperimental' : '');
+    final statusLine = status != null && status != HealthStatus.ok
+        ? status.label + (detail != null ? ' (${tr(detail)})' : '')
+        : null;
 
     final tile = ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 12),
@@ -295,11 +295,18 @@ class _SourceTile extends ConsumerWidget {
         child: NeoAvatar(child: Text(s.name.characters.first.toUpperCase())),
       ),
       title: Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(
-        info,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(color: color ?? (experimental ? scheme.tertiary : null)),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            hostLine,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: experimental ? scheme.tertiary : null),
+          ),
+          if (statusLine != null)
+            Text(statusLine, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: color)),
+        ],
       ),
       // Tekan lama = cek ulang sumber ini saja.
       onLongPress: () async {
