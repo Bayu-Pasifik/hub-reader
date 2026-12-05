@@ -542,6 +542,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               leading: const Icon(Icons.move_to_inbox_outlined),
               title: Text(tr('Impor dari Mihon / Tachiyomi')),
               subtitle: Text(tr('Pilih file .tachibk; favorit, kategori, dan progres digabung ke library')),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               enabled: !_busy,
               onTap: _importMihon,
             ),
