@@ -7,6 +7,11 @@ Semua perubahan penting pada Hub Reader dicatat di sini. Format mengikuti
 
 ## [Belum dirilis]
 
+## [3.6.1] - 2026-12-05
+
+### Diperbaiki
+- Pembaca novel: bilah atas dan bawah tersembunyi sepenuhnya di mode layar penuh (sebelumnya sebagian tetap terlihat di ponsel).
+
 ## [3.6.0] - 2026-12-05
 
 ### Ditambahkan

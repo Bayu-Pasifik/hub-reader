@@ -1,7 +1,7 @@
 name: hub_reader
 description: Aplikasi pembaca komik & novel yang membaca langsung dari situs sumber di perangkat.
 publish_to: 'none'
-version: 3.6.0+23
+version: 3.6.1+24
 
 environment:
   sdk: ^3.5.0

@@ -858,7 +858,7 @@ class _NovelReaderScreenState extends ConsumerState<NovelReaderScreen> with Sing
             // Bilah atas
             AnimatedPositioned(
               duration: const Duration(milliseconds: 180),
-              top: _chrome ? 0 : -120,
+              top: _chrome ? 0 : -400,
               left: 0,
               right: 0,
               child: Material(
@@ -957,7 +957,7 @@ class _NovelReaderScreenState extends ConsumerState<NovelReaderScreen> with Sing
             // Bilah bawah
             AnimatedPositioned(
               duration: const Duration(milliseconds: 180),
-              bottom: _chrome ? 0 : -120,
+              bottom: _chrome ? 0 : -400,
               left: 0,
               right: 0,
               child: Material(
