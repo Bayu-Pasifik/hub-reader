@@ -210,31 +210,10 @@ class _SourceFavoritesScreenState extends ConsumerState<SourceFavoritesScreen> {
             ),
             Builder(
               builder: (context) => IconButton(
-                tooltip: tr('Baca acak'),
-                icon: const Icon(Icons.casino_outlined),
-                onPressed: () => _openRandom(
-                  favorites,
-                  tabs,
-                  DefaultTabController.of(context).index,
-                  view,
-                  unread,
-                  lastRead,
-                  downloaded,
-                  extras,
-                ),
-              ),
-            ),
-            Builder(
-              builder: (context) => IconButton(
                 tooltip: tr('Tampilan, filter & urutan'),
                 icon: Badge(isLabelVisible: filtered, smallSize: 8, child: const Icon(Icons.filter_list)),
                 onPressed: () => _openFilter(tabs[DefaultTabController.of(context).index.clamp(0, tabs.length - 1)]),
               ),
-            ),
-            IconButton(
-              tooltip: tr('Riwayat'),
-              icon: const Icon(Icons.history),
-              onPressed: () => context.push('/history'),
             ),
             IconButton(
               tooltip: tr('Pembaruan'),
@@ -243,21 +222,38 @@ class _SourceFavoritesScreenState extends ConsumerState<SourceFavoritesScreen> {
                 label: Text('$unseen'),
                 child: checking
                     ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.new_releases_outlined),
+                    : const Icon(Icons.update),
               ),
               onPressed: () => context.push('/updates'),
             ),
-            PopupMenuButton<String>(
-              onSelected: (v) {
-                if (v == 'backup') context.push('/backup');
-                if (v == 'categories') {
-                  showDialog<void>(context: context, useRootNavigator: true, builder: (_) => const _CategoriesDialog());
-                }
-              },
-              itemBuilder: (_) => [
-                PopupMenuItem(value: 'categories', child: Text(tr('Kelola kategori'))),
-                PopupMenuItem(value: 'backup', child: Text(tr('Cadangkan & pulihkan'))),
-              ],
+            Builder(
+              builder: (context) => PopupMenuButton<String>(
+                onSelected: (v) {
+                  if (v == 'random') {
+                    _openRandom(
+                      favorites,
+                      tabs,
+                      DefaultTabController.of(context).index,
+                      view,
+                      unread,
+                      lastRead,
+                      downloaded,
+                      extras,
+                    );
+                  }
+                  if (v == 'history') context.push('/history');
+                  if (v == 'backup') context.push('/backup');
+                  if (v == 'categories') {
+                    showDialog<void>(context: context, useRootNavigator: true, builder: (_) => const _CategoriesDialog());
+                  }
+                },
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: 'random', child: Text(tr('Baca acak'))),
+                  PopupMenuItem(value: 'history', child: Text(tr('Riwayat'))),
+                  PopupMenuItem(value: 'categories', child: Text(tr('Kelola kategori'))),
+                  PopupMenuItem(value: 'backup', child: Text(tr('Cadangkan & pulihkan'))),
+                ],
+              ),
             ),
           ],
           bottom: categories.isEmpty
