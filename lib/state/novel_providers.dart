@@ -18,6 +18,7 @@ import '../novels/plugin_repository.dart';
 import '../sources/source.dart';
 import '../sources/source_exception.dart';
 import 'core_providers.dart';
+import 'source_settings_provider.dart' show allLanguagesMarker, readLanguagePref;
 import '../core/platform/reader_bridge.dart' show ReaderOrientation;
 import 'download_providers.dart';
 import 'novel_health_provider.dart';
@@ -187,12 +188,11 @@ class NovelLanguageNotifier extends Notifier<String?> {
   static const _key = 'novels.language.v1';
 
   @override
-  String? build() => ref.watch(sharedPreferencesProvider).getString(_key);
+  String? build() => readLanguagePref(ref.watch(sharedPreferencesProvider).getString(_key));
 
   Future<void> set(String? lang) async {
     state = lang;
-    final prefs = ref.read(sharedPreferencesProvider);
-    lang == null ? await prefs.remove(_key) : await prefs.setString(_key, lang);
+    await ref.read(sharedPreferencesProvider).setString(_key, lang ?? allLanguagesMarker);
   }
 }
 

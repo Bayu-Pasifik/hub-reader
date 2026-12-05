@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -96,17 +97,26 @@ class ShowNsfwNotifier extends Notifier<bool> {
 }
 
 /// Bahasa yang dipilih di tab Sumber (null = semua).
+/// Penanda "Semua bahasa" yang disimpan: pilihan eksplisit pengguna, berbeda dari belum memilih.
+const allLanguagesMarker = '';
+
+/// Bahasa awal daftar sumber saat pengguna belum memilih: bahasa perangkat.
+/// Bila tidak ada sumber berbahasa itu, layar daftar otomatis jatuh ke "Semua".
+String? defaultSourceLanguage() => PlatformDispatcher.instance.locale.languageCode.toLowerCase();
+
+/// Baca pilihan bahasa tersimpan: null (belum memilih) = bahasa perangkat, '' = Semua.
+String? readLanguagePref(String? saved) => saved == null ? defaultSourceLanguage() : (saved == allLanguagesMarker ? null : saved);
+
 final sourceLanguageProvider = NotifierProvider<SourceLanguageNotifier, String?>(SourceLanguageNotifier.new);
 
 class SourceLanguageNotifier extends Notifier<String?> {
   static const _key = 'sources.language.v1';
 
   @override
-  String? build() => ref.watch(sharedPreferencesProvider).getString(_key);
+  String? build() => readLanguagePref(ref.watch(sharedPreferencesProvider).getString(_key));
 
   Future<void> set(String? lang) async {
     state = lang;
-    final prefs = ref.read(sharedPreferencesProvider);
-    lang == null ? await prefs.remove(_key) : await prefs.setString(_key, lang);
+    await ref.read(sharedPreferencesProvider).setString(_key, lang ?? allLanguagesMarker);
   }
 }
