@@ -7,6 +7,29 @@ Semua perubahan penting pada Hub Reader dicatat di sini. Format mengikuti
 
 ## [Belum dirilis]
 
+## [3.7.0] - 2026-12-05
+
+### Ditambahkan
+- Pembaruan dalam aplikasi: unduh APK dengan progres, cek SHA-256 dan tanda tangan, lalu buka pemasang sistem.
+- Chip filter aktif di tab Favorit.
+- Geser bab untuk tandai sudah/belum dibaca (komik dan novel) dengan Urungkan.
+- Target membaca harian di Statistik.
+- Mode e-ink (hitam-putih, tanpa animasi dan efek riak).
+- Profil baca bernama untuk pengaturan pembaca.
+- Urungkan setelah menghapus favorit dari halaman detail.
+- Widget layar utama "Pembaruan" (jumlah bab baru).
+- Animasi sampul dari tab Favorit ke halaman detail.
+
+### Diubah
+- Pembaca komik dan novel dipecah ke berkas yang lebih kecil; migrasi ke `material_ui`; GitHub Actions dinaikkan ke versi Node 24.
+- CI menghasilkan berkas `.sha256` untuk tiap APK.
+
+### Diperbaiki
+- Aksesibilitas kartu Favorit dan kotak warna pembaca novel.
+- Dropdown pengaturan pembaca di font sistem besar.
+- Kegagalan cadangan otomatis kini terlihat dan tercatat.
+- Progres terakhir pembaca novel tersimpan saat ditutup; pembersihan unduhan setelah baca tidak lagi gagal saat pembaca ditutup.
+
 ## [3.6.1] - 2026-12-05
 
 ### Diperbaiki
