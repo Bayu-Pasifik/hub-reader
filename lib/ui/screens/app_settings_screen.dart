@@ -463,7 +463,7 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
           ListTile(
             leading: const Icon(Icons.download_for_offline),
             title: Text(tr('Unduh bab berikutnya saat membaca')),
-            subtitle: Text(tr('Unduh otomatis bab berikutnya (komik favorit)')),
+            subtitle: Text(tr('Khusus komik di favorit')),
             trailing: DropdownButton<int>(
               value: downloadAheadChoices.contains(s.downloadAhead) ? s.downloadAhead : 0,
               underline: const SizedBox.shrink(),
