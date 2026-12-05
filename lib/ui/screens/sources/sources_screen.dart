@@ -306,6 +306,10 @@ class _SourceTile extends ConsumerWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(color: experimental ? scheme.tertiary : null),
           ),
+          // "Aman" ada di hampir semua sumber, jadi tidak ditampilkan; hanya yang perlu perhatian.
+          // Di bawah domain (bukan di kanan) supaya tidak menyempitkan domain di font besar.
+          if (s.contentWarning != ContentWarning.safe)
+            Padding(padding: const EdgeInsets.only(top: 4), child: ContentWarningChip(warning: s.contentWarning)),
           if (statusLine != null)
             Text(statusLine, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: color)),
         ],
@@ -352,8 +356,6 @@ class _SourceTile extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
                 spacing: 6,
         children: [
-          // "Aman" ada di hampir semua sumber, jadi tidak ditampilkan; hanya yang perlu perhatian.
-          if (s.contentWarning != ContentWarning.safe) ContentWarningChip(warning: s.contentWarning),
           IconButton(
             tooltip: pinned ? tr('Lepas sematan') : tr('Sematkan'),
             isSelected: pinned,
