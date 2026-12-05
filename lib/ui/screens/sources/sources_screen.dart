@@ -315,7 +315,8 @@ class _SourceTile extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
                 spacing: 6,
         children: [
-          ContentWarningChip(warning: s.contentWarning),
+          // "Aman" ada di hampir semua sumber, jadi tidak ditampilkan; hanya yang perlu perhatian.
+          if (s.contentWarning != ContentWarning.safe) ContentWarningChip(warning: s.contentWarning),
           IconButton(
             tooltip: pinned ? tr('Lepas sematan') : tr('Sematkan'),
             isSelected: pinned,
@@ -339,10 +340,11 @@ class _SourceTile extends ConsumerWidget {
       ),
       onTap: () => context.push(sourceBrowseLocation(s.id)),
     );
-    final boxed = NeoBox(
-      margin: const EdgeInsets.fromLTRB(16, 6, 19, 8),
-      color: scheme.surfaceContainerLowest,
-      child: ClipRRect(borderRadius: BorderRadius.circular(NeoBrutal.radius), child: Material(type: MaterialType.transparency, child: tile)),
+    // Daftar sumber bisa ratusan baris: pakai baris datar dengan garis tipis, bukan kotak tebal,
+    // supaya lebih banyak sumber muat dan mudah dipindai.
+    final boxed = DecoratedBox(
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: scheme.outlineVariant, width: 1))),
+      child: tile,
     );
     // Sumber mati diredupkan, tapi tetap bisa dibuka (mis. setelah ganti domain).
     return status == HealthStatus.dead ? Opacity(opacity: 0.55, child: boxed) : boxed;
