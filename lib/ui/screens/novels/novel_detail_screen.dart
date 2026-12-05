@@ -200,14 +200,18 @@ class _NovelDetailScreenState extends ConsumerState<NovelDetailScreen> {
     if (!was && !await confirmAddDuplicateFavorite(context, ref, item)) return;
     if (!mounted) return;
     Haptics.tap();
-    ref.read(sourceFavoritesProvider.notifier).toggle(item);
+    final favorites = ref.read(sourceFavoritesProvider.notifier);
+    final removed = was ? ref.read(sourceFavoritesProvider).where((e) => e.item.key == item.key).firstOrNull : null;
+    favorites.toggle(item);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         content: Text(was ? tr('Dihapus dari favorit') : tr('Ditambahkan ke favorit')),
         duration: const Duration(seconds: 4),
         persist: false,
-        action: was ? null : SnackBarAction(label: tr('Kategori'), onPressed: () => showCategorySheet(context, item.key)),
+        action: was
+            ? (removed == null ? null : SnackBarAction(label: tr('Urungkan'), onPressed: () => favorites.restore(removed)))
+            : SnackBarAction(label: tr('Kategori'), onPressed: () => showCategorySheet(context, item.key)),
       ));
   }
 
