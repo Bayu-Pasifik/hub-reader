@@ -128,7 +128,8 @@ class NeoBrutal {
         elevation: 0,
         centerTitle: false,
         actionsPadding: const EdgeInsets.only(right: 8),
-        titleTextStyle: text.titleLarge,
+        actionsIconTheme: const IconThemeData(size: 22),
+        titleTextStyle: text.titleLarge?.copyWith(fontSize: 24, fontWeight: FontWeight.w800),
         shape: Border(bottom: BorderSide(color: line, width: border)),
       ),
       cardTheme: CardThemeData(
@@ -265,7 +266,7 @@ class NeoBrutal {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shape: shape(brightness, r: 8, width: 3),
-        titleTextStyle: text.titleLarge,
+        titleTextStyle: text.titleLarge?.copyWith(fontSize: 24, fontWeight: FontWeight.w800),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: card,
