@@ -1,3 +1,4 @@
+import '../../core/crash/crash_log.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -120,7 +121,8 @@ class DownloadStore {
         for (final e in asList(jsonDecode(raw)))
           if (DownloadedChapter.tryParse(asMap(e)) case final c?) c.key: c,
       };
-    } catch (_) {
+    } catch (e, st) {
+      CrashLog.record(e, st, context: 'Data rusak: indeks unduhan');
       return {};
     }
   }
@@ -136,7 +138,8 @@ class DownloadStore {
         for (final e in asList(jsonDecode(raw)))
           if (DownloadTask.tryParse(asMap(e)) case final t?) t,
       ];
-    } catch (_) {
+    } catch (e, st) {
+      CrashLog.record(e, st, context: 'Data rusak: antrean unduhan');
       return const [];
     }
   }

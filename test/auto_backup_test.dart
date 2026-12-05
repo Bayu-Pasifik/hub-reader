@@ -99,4 +99,21 @@ void main() {
     final read = AutoBackupConfig.read(prefs);
     expect([read.hours, read.keep, read.plugins, read.secrets], [72, 10, false, true]);
   });
+
+  test('kegagalan cadangan lokal dicatat sebagai status dan dilempar ulang, keberhasilan menghapusnya', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    const config = AutoBackupConfig(hours: 24, keep: 2, plugins: false, secrets: false);
+
+    // Folder tujuan berupa berkas biasa: pembuatan cadangan pasti gagal.
+    final blocker = File('${tmp.path}/blocker')..writeAsStringSync('x');
+    AutoBackup.directoryOverride = Directory(blocker.path);
+    await expectLater(AutoBackup.run(prefs, plugins, config: config), throwsA(anything));
+    expect(AutoBackup.lastError(prefs), isNotNull);
+
+    AutoBackup.directoryOverride = Directory('${tmp.path}/ok');
+    await AutoBackup.run(prefs, plugins, config: config);
+    expect(AutoBackup.lastError(prefs), isNull);
+    expect(prefs.getString(AutoBackup.statusKey), startsWith('ok|'));
+  });
 }

@@ -1,3 +1,4 @@
+import '../../core/crash/crash_log.dart';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
@@ -264,7 +265,8 @@ class SourceLibraryStore {
     T? parse<T>(String json, T? Function(JsonMap) f) {
       try {
         return f(asMap(jsonDecode(json)));
-      } catch (_) {
+      } catch (e, st) {
+      CrashLog.record(e, st, context: 'Data rusak: satu baris perpustakaan');
         return null;
       }
     }
@@ -297,7 +299,8 @@ class SourceLibraryStore {
               if (SourceChapterProgress.tryParse(asMap(ch.value)) case final p?) ch.key: p,
           },
       };
-    } catch (_) {
+    } catch (e, st) {
+      CrashLog.record(e, st, context: 'Data rusak: progres baca');
       return {};
     }
   }
@@ -310,7 +313,8 @@ class SourceLibraryStore {
         for (final e in asMap(jsonDecode(raw)).entries)
           if (asDate(e.value) case final d?) e.key: d,
       };
-    } catch (_) {
+    } catch (e, st) {
+      CrashLog.record(e, st, context: 'Data rusak: penanda hapus');
       return {};
     }
   }
@@ -322,7 +326,8 @@ class SourceLibraryStore {
     if (raw == null) return [];
     try {
       return asList(jsonDecode(raw)).map((e) => parse(asMap(e))).whereType<T>().toList();
-    } catch (_) {
+    } catch (e, st) {
+      CrashLog.record(e, st, context: 'Data rusak: daftar tersimpan');
       return [];
     }
   }

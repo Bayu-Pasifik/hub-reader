@@ -29,7 +29,7 @@ Future<void> main() async {
       try {
         await AutoBackup.run(deps.prefs, deps.novelPlugins, config: backupConfig, library: deps.library);
       } catch (e) {
-        debugPrint('Auto backup on start failed: $e');
+        debugPrint('Auto backup on start failed: $e'); // Sudah dicatat AutoBackup.run.
       }
     }();
   }

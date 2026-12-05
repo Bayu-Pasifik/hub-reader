@@ -623,7 +623,17 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                   leading: const Icon(Icons.backup_outlined),
                   title: Text(tr('Cadangkan sekarang')),
                   subtitle: Builder(builder: (_) {
-                    final last = AutoBackup.lastRun(ref.read(sharedPreferencesProvider));
+                    final prefs = ref.read(sharedPreferencesProvider);
+                    final last = AutoBackup.lastRun(prefs);
+                    final error = AutoBackup.lastError(prefs);
+                    if (error != null) {
+                      return Text(
+                        trp('Gagal: {e}', {'e': error}),
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: Theme.of(context).colorScheme.error),
+                      );
+                    }
                     return Text(last == null ? tr('Belum pernah') : trp('Terakhir {last}', {'last': _stamp(last)}));
                   }),
                   enabled: !_busy,

@@ -10,6 +10,7 @@ import 'backup_crypto.dart';
 import 'source_library_store.dart';
 import 'webdav_backup.dart';
 import '../../core/i18n/strings.dart';
+import '../../core/crash/crash_log.dart';
 
 /// Pengaturan cadangan otomatis.
 class AutoBackupConfig {
@@ -87,6 +88,15 @@ abstract final class AutoBackup {
   static const _prefix = 'hub_reader_auto_';
 
   static const webDavStatusKey = 'backup.webdav.status.v1';
+
+  /// Hasil cadangan lokal terakhir: `ok|<ms>` atau `error|<pesan>`.
+  static const statusKey = 'backup.auto.status.v1';
+
+  /// Pesan galat cadangan lokal terakhir, atau null bila terakhir berhasil / belum pernah.
+  static String? lastError(SharedPreferences prefs) {
+    final raw = prefs.getString(statusKey);
+    return raw != null && raw.startsWith('error|') ? raw.substring(6) : null;
+  }
 
   /// Penanda bahwa cadangan otomatis harus dienkripsi (sandinya di Keystore).
   static const encryptedKey = 'backup.auto.encrypted.v1';
@@ -173,6 +183,25 @@ abstract final class AutoBackup {
   /// Ditulis ke file sementara dulu supaya cadangan setengah jadi tidak
   /// pernah tampil di daftar.
   static Future<File> run(
+    SharedPreferences prefs,
+    NovelPluginRepository plugins, {
+    AutoBackupConfig? config,
+    DateTime? now,
+    SourceLibraryStore? library,
+  }) async {
+    try {
+      final file = await _run(prefs, plugins, config: config, now: now, library: library);
+      await prefs.setString(statusKey, 'ok|${(now ?? DateTime.now()).millisecondsSinceEpoch}');
+      return file;
+    } catch (e, st) {
+      // Jangan gagal diam-diam: tampil di layar Cadangan dan masuk catatan crash.
+      CrashLog.record(e, st, context: 'Cadangan otomatis gagal');
+      await prefs.setString(statusKey, 'error|$e');
+      rethrow;
+    }
+  }
+
+  static Future<File> _run(
     SharedPreferences prefs,
     NovelPluginRepository plugins, {
     AutoBackupConfig? config,
