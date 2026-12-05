@@ -55,6 +55,16 @@ class NovelDetailScreen extends ConsumerStatefulWidget {
 class _NovelDetailScreenState extends ConsumerState<NovelDetailScreen> {
   bool _newestFirst = false;
 
+  /// Header (sampul + judul besar) sudah tergulir keluar layar: judul baru muncul di app bar.
+  bool _headerScrolledOut = false;
+
+  bool _onScroll(ScrollNotification n) {
+    if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
+    final past = n.metrics.pixels > 220;
+    if (past != _headerScrolledOut) setState(() => _headerScrolledOut = past);
+    return false;
+  }
+
   /// Tampilkan hanya bab ber-bookmark.
   bool _onlyBookmarked = false;
 
@@ -303,7 +313,14 @@ class _NovelDetailScreenState extends ConsumerState<NovelDetailScreen> {
         appBar: _selecting
             ? _selectionBar(loaded)
             : AppBar(
-                title: Text(loaded?.name ?? source?.name ?? ''),
+                // Judul sama dengan judul di header, jadi hanya tampil setelah header tergulir.
+                title: loaded == null
+                    ? Text(source?.name ?? '')
+                    : AnimatedOpacity(
+                        duration: const Duration(milliseconds: 150),
+                        opacity: _headerScrolledOut && MediaQuery.sizeOf(context).width < twoPaneBreakpoint ? 1 : 0,
+                        child: Text(loaded.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18)),
+                      ),
                 actions: [
                   if (loaded != null)
                     IconButton(
@@ -395,7 +412,9 @@ class _NovelDetailScreenState extends ConsumerState<NovelDetailScreen> {
           data: (novel) {
             // Tablet / landscape lebar: info novel di kiri, daftar bab di kanan.
             final wide = MediaQuery.sizeOf(context).width >= twoPaneBreakpoint;
-            final list = RefreshIndicator(
+            final list = NotificationListener<ScrollNotification>(
+              onNotification: _onScroll,
+              child: RefreshIndicator(
               onRefresh: () => ref.refresh(novelDetailsProvider(_key).future),
               child: CustomScrollView(
                 slivers: [
@@ -404,6 +423,7 @@ class _NovelDetailScreenState extends ConsumerState<NovelDetailScreen> {
                   _chapterList(novel, lastRead?.chapterUrl),
                   const SliverToBoxAdapter(child: SizedBox(height: 88)),
                 ],
+              ),
               ),
             );
             if (!wide) return list;
