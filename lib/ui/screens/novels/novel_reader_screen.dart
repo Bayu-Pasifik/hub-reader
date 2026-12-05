@@ -19,7 +19,7 @@ import '../../../novels/novel_tts.dart';
 import '../../../state/app_settings_provider.dart';
 import '../../../sources/models.dart';
 import '../../../state/bookmarks_provider.dart';
-import '../../../state/download_providers.dart' show downloadIndexProvider;
+import '../../../state/download_providers.dart' show DownloadIndexNotifier, downloadIndexProvider;
 import '../../../state/novel_highlights.dart';
 import '../../widgets/chapter_picker_sheet.dart';
 import '../../widgets/highlight_note_dialog.dart';
@@ -110,9 +110,17 @@ class _NovelReaderScreenState extends ConsumerState<NovelReaderScreen> with Sing
   }();
   late final AppLifecycleListener _lifecycle;
 
+  // Disimpan sejak initState: ref tidak boleh dibaca di dispose() (simpan progres terakhir, bersihkan unduhan).
+  late final SourceProgressNotifier _progressNotifier;
+  late final TrackLinksNotifier _trackNotifier;
+  late final DownloadIndexNotifier _downloadIndex;
+
   @override
   void initState() {
     super.initState();
+    _progressNotifier = ref.read(sourceProgressProvider.notifier);
+    _trackNotifier = ref.read(trackLinksProvider.notifier);
+    _downloadIndex = ref.read(downloadIndexProvider.notifier);
     _session.activity();
     _lifecycle = AppLifecycleListener(onPause: _session.pause, onResume: _session.activity);
     _scroll.addListener(_onScroll);
@@ -199,7 +207,7 @@ class _NovelReaderScreenState extends ConsumerState<NovelReaderScreen> with Sing
     _scroll.dispose();
     _searchField.dispose();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    final index = ref.read(downloadIndexProvider.notifier);
+    final index = _downloadIndex;
     Future<void>.delayed(const Duration(seconds: 1), index.purgeRead);
     super.dispose();
   }
@@ -229,14 +237,14 @@ class _NovelReaderScreenState extends ConsumerState<NovelReaderScreen> with Sing
     final c = _chapters.where((c) => c.path == _chapterPath).firstOrNull;
     final name = c?.name ?? ref.read(sourceLastReadProvider(_libKey))?.chapterName;
     if (name == null) return;
-    ref.read(trackLinksProvider.notifier).chapterRead('${_libKey.sourceId}|${_libKey.url}', name, number: c?.number);
+    _trackNotifier.chapterRead('${_libKey.sourceId}|${_libKey.url}', name, number: c?.number);
   }
 
   void _saveProgress() {
     if (!_scroll.hasClients || _restoredFor != _chapterPath) return;
     final percent = (_fraction * 100).floor().clamp(0, 99);
     if (percent >= 99) _trackRead();
-    ref.read(sourceProgressProvider.notifier).update(_libKey, _chapterPath, page: percent, total: 100);
+    _progressNotifier.update(_libKey, _chapterPath, page: percent, total: 100);
   }
 
   void _restorePosition(String path) {

@@ -15,7 +15,7 @@ import '../../../core/platform/reader_bridge.dart';
 import '../../../sources/models.dart';
 import '../../../sources/source.dart';
 import '../../../state/core_providers.dart';
-import '../../../state/download_providers.dart' show downloadIndexProvider;
+import '../../../state/download_providers.dart' show DownloadIndexNotifier, downloadIndexProvider;
 import '../../../state/reader_settings_provider.dart';
 import '../../../state/reading_stats_provider.dart';
 import '../../../state/source_library_providers.dart';
@@ -113,9 +113,13 @@ class _ReaderPagesState extends ConsumerState<ReaderPages> with SingleTickerProv
   }();
   late final AppLifecycleListener _lifecycle;
 
+  // Disimpan sejak initState: ref tidak boleh dibaca di dispose().
+  late final DownloadIndexNotifier _downloadIndex;
+
   @override
   void initState() {
     super.initState();
+    _downloadIndex = ref.read(downloadIndexProvider.notifier);
     _current = _initialPage;
     final prefs = ref.read(sharedPreferencesProvider);
     if (prefs.getBool(_hintKey) != true) {
@@ -187,7 +191,7 @@ class _ReaderPagesState extends ConsumerState<ReaderPages> with SingleTickerProv
     _pageController?.dispose();
     // Hapus unduhan bab yang baru selesai dibaca (setelah reader tertutup
     // agar gambar yang sedang tampil tidak hilang).
-    final index = ref.read(downloadIndexProvider.notifier);
+    final index = _downloadIndex;
     Future<void>.delayed(const Duration(seconds: 1), index.purgeRead);
     super.dispose();
   }

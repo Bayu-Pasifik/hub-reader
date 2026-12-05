@@ -14,9 +14,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Pembanding golden yang memaafkan selisih anti-alias kecil antar platform
 /// (golden dibuat di Windows, CI berjalan di Linux).
 class _TolerantComparator extends LocalFileComparator {
-  _TolerantComparator(super.testFile, {this.tolerance = 0.005});
+  _TolerantComparator(super.testFile);
 
-  final double tolerance;
+  /// Selisih piksel maksimum yang dimaafkan (0.5%).
+  static const tolerance = 0.005;
 
   @override
   Future<bool> compare(Uint8List imageBytes, Uri golden) async {
