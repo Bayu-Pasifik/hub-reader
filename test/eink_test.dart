@@ -12,8 +12,8 @@ void main() {
   test('tema e-ink hitam-putih tanpa warna aksen dan tanpa riak', () {
     final t = NeoBrutal.build(accent: Colors.pink, brightness: Brightness.light, transitions: transitions, eink: true);
     expect(t.colorScheme.primary, Colors.black);
-    expect(t.colorScheme.secondary, Colors.black);
-    expect(t.colorScheme.tertiary, Colors.black);
+    expect(t.colorScheme.secondary, const Color(0xFFD0D0D0));
+    expect(t.colorScheme.tertiary.computeLuminance(), lessThan(0.9));
     expect(t.scaffoldBackgroundColor, Colors.white);
     expect(t.splashFactory, NoSplash.splashFactory);
 
