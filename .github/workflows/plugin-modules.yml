@@ -1,0 +1,19 @@
+name: Modul plugin novel
+
+# Plugin LNReader diperbarui di luar aplikasi ini. Gagal di sini berarti ada
+# modul baru yang harus ditambahkan ke tool/lnreader_runtime/src/runtime.js.
+on:
+  schedule:
+    - cron: '0 1 * * 1' # Senin 08.00 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: node tool/lnreader_runtime/check-modules.mjs

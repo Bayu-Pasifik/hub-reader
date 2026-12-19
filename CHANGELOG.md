@@ -7,6 +7,14 @@ Semua perubahan penting pada Hub Reader dicatat di sini. Format mengikuti
 
 ## [Belum dirilis]
 
+## [3.7.1] - 2026-12-20
+
+### Ditambahkan
+- Cek mingguan di CI untuk modul yang dipakai plugin LNReader tetapi belum disediakan runtime.
+
+### Diperbaiki
+- Plugin novel yang memakai `@libs/pluginError` (mis. WTR-LAB) gagal dimuat.
+
 ## [3.7.0] - 2026-12-05
 
 ### Ditambahkan

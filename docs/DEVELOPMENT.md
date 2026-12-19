@@ -200,6 +200,9 @@ serta shim `BigInt`/`DataView#setBigUint64` (QuickJS flutter_js tanpa BigInt; di
 Request dari plugin dijalankan Dio di Dart, jadi cookie `cf_clearance` hasil "Buka di WebView"
 ikut terkirim. `@libs/storage` disimpan di SharedPreferences (`lnr.kv.*`).
 
+Daftar modul ditulis manual. `node tool/lnreader_runtime/check-modules.mjs` membandingkannya dengan
+`require()` semua plugin yang terbit; workflow `plugin-modules.yml` menjalankannya tiap Senin.
+
 Pembaca novel mengubah HTML bab menjadi teks dengan gaya sendiri (tema terang/sepia/gelap/hitam,
 ukuran huruf, jarak baris, margin, serif, rata kiri-kanan), menyimpan posisi baca per bab
 (persen), lalu pindah bab sebelumnya/berikutnya, termasuk lintas halaman untuk plugin

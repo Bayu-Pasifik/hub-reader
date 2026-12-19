@@ -622,6 +622,99 @@ class WebStorage {
   }
 }
 
+// Port of lnreader-plugins src/lib/pluginError.ts; newer plugins require it.
+const PluginError = {
+  Captcha: 'Captcha error, please open in webview',
+  Cloudflare: 'Cloudflare is blocking requests. Try again later.',
+  RateLimited: 'Too many requests (429). Please try again later.',
+  NotFound: 'Content not found (404), it may have been removed from this source.',
+  NovelNotFound: 'Novel not found (404), it may have been removed from this source.',
+  ChapterNotFound: 'Chapter not found (404), it may have been removed from this source.',
+  AuthRequired: 'Authentication required. Please log in via WebView.',
+  EmptyContent: 'No readable content was found.',
+  InvalidResponse: 'Invalid response from source.',
+  NetworkError: 'Could not reach site, please try to open in webview.',
+};
+const STATUS_TO_CODE = {
+  401: PluginError.AuthRequired,
+  403: PluginError.Cloudflare,
+  404: PluginError.NotFound,
+  429: PluginError.RateLimited,
+  503: PluginError.Cloudflare,
+};
+const CHALLENGE_TITLES = [
+  'bot verification',
+  'you are being redirected...',
+  'un instant...',
+  'one moment...',
+  'just a moment...',
+  'redirecting...',
+  'attention required! | cloudflare',
+];
+const createPluginError = (code, options = {}) => {
+  const error = new Error(options.message || code);
+  error.name = 'PluginError';
+  error.code = code;
+  if (options.status !== undefined) error.status = options.status;
+  if (options.url) error.url = options.url;
+  return error;
+};
+const httpError = (status, message, url) => {
+  const code = STATUS_TO_CODE[status] || PluginError.NetworkError;
+  const fallback =
+    code === PluginError.NetworkError && status
+      ? `Could not reach site (${status}), please try to open in webview.`
+      : code;
+  return createPluginError(code, { status, message: message || fallback, url });
+};
+const checkResponse = (response, options = {}) => {
+  if (response.ok || (options.search && response.status === 404)) return response;
+  if (response.status === 404 && options.notFoundCode) {
+    throw createPluginError(options.notFoundCode, {
+      status: 404,
+      message: options.message,
+      url: response.url,
+    });
+  }
+  throw httpError(response.status, options.message, response.url);
+};
+const isAppStoreRedirect = url =>
+  /^https?:\/\/(?:play\.google\.com|apps\.apple\.com)(?:[/?#]|$)/i.test(url || '');
+const hostnameBase = url => {
+  const match = url.match(/^https?:\/\/([^/?#]+)/i);
+  const parts = (match ? match[1] : '').toLowerCase().replace(/^www\./, '').split('.');
+  if (parts.length > 1) parts.pop();
+  return parts.join('.');
+};
+const isChallengeHtml = (html, requestUrl, responseUrl) => {
+  if (isAppStoreRedirect(responseUrl)) return false;
+  if (requestUrl && responseUrl) {
+    const from = hostnameBase(requestUrl);
+    const to = hostnameBase(responseUrl);
+    if (from && to && from !== to) return true;
+  }
+  const match = html.match(/<title[^>]*>([^<]*)<\/title>/i);
+  const title = match ? match[1].trim().toLowerCase() : '';
+  if (!title) return false;
+  return CHALLENGE_TITLES.includes(title) || /\bcloudflare\b/i.test(title);
+};
+const assertNoChallenge = (html, requestUrl, responseUrl, message) => {
+  if (isAppStoreRedirect(responseUrl)) {
+    throw createPluginError(PluginError.InvalidResponse, {
+      message: message || 'Site redirected to an app store; content is unavailable on the web.',
+      url: responseUrl,
+    });
+  }
+  if (isChallengeHtml(html, requestUrl, responseUrl)) {
+    throw createPluginError(PluginError.Captcha, {
+      status: 403,
+      message,
+      url: responseUrl || requestUrl,
+    });
+  }
+};
+const isPluginError = error => error instanceof Error && Object.values(PluginError).includes(error.code);
+
 const packages = {
   'htmlparser2': { Parser },
   'cheerio': { load },
@@ -637,7 +730,16 @@ const packages = {
   '@libs/defaultCover': { defaultCover },
   '@libs/aes': { gcm },
   '@libs/utils': { utf8ToBytes, bytesToUtf8 },
-  '@/types/constants': { NovelStatus, defaultCover },
+  '@libs/pluginError': {
+    PluginError,
+    createPluginError,
+    httpError,
+    checkResponse,
+    isChallengeHtml,
+    assertNoChallenge,
+    isPluginError,
+  },
+  '@/types/constants': { NovelStatus, defaultCover, PluginError },
 };
 
 // ------------------------------------------------------------ plugin loader
