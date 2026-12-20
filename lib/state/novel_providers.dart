@@ -206,9 +206,9 @@ final novelSourceProvider = FutureProvider.family<NovelSource, String>((ref, id)
   if (info == null) {
     throw SourceException(SourceErrorKind.unknown, detail: trp('Plugin novel "{id}" tidak ada di daftar.', {'id': id}));
   }
-  final code = await ref.watch(novelRepositoryProvider).code(info);
+  final repository = ref.watch(novelRepositoryProvider);
   final engine = await ref.watch(novelEngineProvider.future);
-  final meta = await engine.load(id, code);
+  final meta = await repository.load(info, (code) => engine.load(id, code));
   ref.invalidate(novelInstalledProvider);
   return NovelSource(info: info, engine: engine, meta: meta);
 });

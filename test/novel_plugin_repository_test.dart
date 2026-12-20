@@ -100,6 +100,34 @@ void main() {
     expect(await repo.code(cat.plugins.single), 'var one = 1;');
   });
 
+  test('versi baru yang gagal dimuat tidak menimpa versi yang jalan', () async {
+    const url = 'https://a.example/one.js';
+    routes[a] = _manifest([('one', url)]);
+    routes[url] = 'lama';
+    final old = (await repo.fetchManifest([a])).plugins.single;
+    await repo.code(old);
+
+    routes[a] = _manifest([('one', url)]).replaceAll('1.0.0', '2.0.0');
+    routes[url] = 'rusak';
+    final update = (await repo.fetchManifest([a])).plugins.single;
+    Future<String> run(String code) async => code == 'rusak' ? throw StateError('modul hilang') : code;
+    expect(await repo.load(update, run), 'lama');
+    expect(await repo.code(old), 'lama', reason: 'salinan di disk tidak berubah');
+
+    // Setelah bisa dimuat (mis. aplikasi diperbarui), versi baru dipakai.
+    expect(await repo.load(update, (code) async => code), 'rusak');
+    routes.remove(url);
+    expect(await repo.code(update), 'rusak', reason: 'sudah tersimpan');
+  });
+
+  test('plugin baru yang gagal dimuat: error diteruskan, tidak disimpan', () async {
+    routes[a] = _manifest([('one', 'https://a.example/one.js')]);
+    routes['https://a.example/one.js'] = 'rusak';
+    final info = (await repo.fetchManifest([a])).plugins.single;
+    await expectLater(repo.load<void>(info, (_) async => throw StateError('modul hilang')), throwsStateError);
+    expect(await repo.installedIds(), isEmpty);
+  });
+
   test('parseRegistry: hanya URL http(s) unik', () {
     expect(
       NovelPluginRepository.parseRegistry('{"manifests":["https://x/a.json","ftp://x/b","https://x/a.json",5,"http://y/c.json"]}'),

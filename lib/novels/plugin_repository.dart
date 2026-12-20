@@ -340,7 +340,12 @@ class NovelPluginRepository {
 
   /// Kode plugin versi [info.version]; pakai salinan lokal bila versinya sama.
   /// Bila unduhan gagal (atau plugin yatim), salinan lama tetap dipakai.
-  Future<String> code(NovelPluginInfo info) async {
+  Future<String> code(NovelPluginInfo info) => load(info, (code) async => code);
+
+  /// Muat plugin lewat [run]. Versi baru baru disimpan setelah [run] berhasil;
+  /// bila gagal (mis. butuh modul yang belum ada di aplikasi ini), salinan lama
+  /// dipakai dan versi baru dicoba lagi pada pemuatan berikutnya.
+  Future<T> load<T>(NovelPluginInfo info, Future<T> Function(String code) run) async {
     final file = _codeFile(info.id);
     final versionFile = _versionFile(info.id);
     final hasLocal = await file.exists();
@@ -348,19 +353,20 @@ class NovelPluginRepository {
         (info.orphaned ||
             info.url.isEmpty ||
             (await versionFile.exists() && (await versionFile.readAsString()).trim() == info.version))) {
-      return file.readAsString();
+      return run(await file.readAsString());
     }
     try {
       if (info.url.isEmpty) throw StateError(trp('Plugin "{id}" tidak punya URL kode', {'id': info.id}));
       final code = await _getText(info.url);
       if (code.trim().isEmpty) throw FormatException(tr('Kode plugin kosong'));
+      final result = await run(code);
       await file.parent.create(recursive: true);
       await file.writeAsString(code, flush: true);
       await versionFile.writeAsString(info.version, flush: true);
       await _infoFile(info.id).writeAsString(jsonEncode(info.toJson()), flush: true);
-      return code;
+      return result;
     } catch (_) {
-      if (hasLocal) return file.readAsString();
+      if (hasLocal) return run(await file.readAsString());
       rethrow;
     }
   }
