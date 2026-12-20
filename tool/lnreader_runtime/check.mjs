@@ -18,7 +18,7 @@ const opt = (name, def) => {
 const MANIFEST =
   args[0] && !args[0].startsWith('--')
     ? args[0]
-    : 'https://raw.githubusercontent.com/lnreader/lnreader-plugins/plugins/v3.0.0/.dist/plugins.min.json';
+    : JSON.parse(fs.readFileSync(new URL('../../assets/novels/repos.json', import.meta.url), 'utf8')).manifests[0];
 const ONLY = opt('only', '') ? opt('only').split(',') : null;
 const LANG = opt('lang', null);
 const LIMIT = Number(opt('limit', '0'));

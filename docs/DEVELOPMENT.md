@@ -201,7 +201,8 @@ Request dari plugin dijalankan Dio di Dart, jadi cookie `cf_clearance` hasil "Bu
 ikut terkirim. `@libs/storage` disimpan di SharedPreferences (`lnr.kv.*`).
 
 Daftar modul ditulis manual. `node tool/lnreader_runtime/check-modules.mjs` membandingkan nama modul dan fungsi `@libs/*` dengan
-`require()` semua plugin yang terbit; workflow `plugin-modules.yml` menjalankannya tiap Senin.
+`require()` semua plugin yang terbit; workflow `plugin-modules.yml` menjalankannya tiap Senin, sekaligus memberi tahu bila LNReader memakai
+branch `plugins/vX` yang lebih baru. `flutter-canary.yml` membangun APK dengan Flutter stable terbaru.
 
 Pembaca novel mengubah HTML bab menjadi teks dengan gaya sendiri (tema terang/sepia/gelap/hitam,
 ukuran huruf, jarak baris, margin, serif, rata kiri-kanan), menyimpan posisi baca per bab
