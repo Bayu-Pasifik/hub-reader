@@ -241,7 +241,7 @@ const faqs = [
   },
   {
     q: 'APK mana yang harus kuunduh?',
-    a: 'Untuk kebanyakan HP, pilih arm64-v8a. HP lama 32-bit memakai armeabi-v7a. Bingung? Pakai APK universal.',
+    a: 'Untuk kebanyakan HP, pilih arm64-v8a. HP lama 32-bit memakai armeabi-v7a. Bingung? Pakai APK universal, tetapi hanya untuk pemasangan pertama: HP yang sudah memakai APK arm64-v8a atau armeabi-v7a menolaknya karena dianggap versi lebih lama, jadi perbarui dengan APK jenis yang sama.',
   },
   {
     q: 'Kenapa ada sumber yang gagal dimuat?',
