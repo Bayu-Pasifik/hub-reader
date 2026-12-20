@@ -168,8 +168,9 @@ abstract final class AppUpdate {
   }
 
   /// Unduh APK rilis ke folder cache dan cocokkan SHA-256 (bila rilis
-  /// menyertakan berkas `.sha256`; rilis lama tidak punya, jadi dilewati).
-  /// Melempar [UpdateException] bila berkas rusak.
+  /// menyertakan berkas `.sha256`; rilis lama tidak punya (404), jadi dilewati).
+  /// Kegagalan lain saat mengambil hash membatalkan unduhan ([DioException]).
+  /// Melempar [UpdateException] bila berkas rusak atau isi hash tidak valid.
   static Future<File> download(
     AppRelease release, {
     void Function(int received, int total)? onProgress,
@@ -187,8 +188,11 @@ abstract final class AppUpdate {
         options: Options(responseType: ResponseType.plain, receiveTimeout: const Duration(seconds: 10)),
       );
       expected = parseChecksum(res.data ?? '');
-    } on DioException {
-      expected = null; // Rilis lama / tidak ada berkas hash.
+      // Balasan tanpa hash (mis. halaman login Wi-Fi) bukan berarti "tanpa hash".
+      if (expected == null) throw const UpdateException('checksum');
+    } on DioException catch (e) {
+      if (e.response?.statusCode != 404) rethrow;
+      expected = null; // Rilis lama: tidak ada berkas hash.
     }
     await client.downloadUri(
       release.apk,

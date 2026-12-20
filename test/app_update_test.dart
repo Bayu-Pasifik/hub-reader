@@ -146,6 +146,21 @@ void main() {
       expect(dir.listSync(), isEmpty);
     });
 
+    test('download dibatalkan bila hash gagal diambil atau isinya bukan hash', () async {
+      final dir = await Directory.systemTemp.createTemp('upd');
+      addTearDown(() => dir.delete(recursive: true));
+      final release = AppUpdate.releaseFor('v3.7.0', abi: 'arm64-v8a');
+      final portal = Dio()
+        ..httpClientAdapter = _FakeAdapter({release.checksum.toString(): '<html>login</html>', release.apk.toString(): 'abc'});
+      await expectLater(AppUpdate.download(release, dio: portal, dir: dir), throwsA(isA<UpdateException>()));
+      final offline = Dio()
+        ..interceptors.add(InterceptorsWrapper(
+          onRequest: (options, handler) => handler.reject(DioException.connectionError(requestOptions: options, reason: 'putus')),
+        ));
+      await expectLater(AppUpdate.download(release, dio: offline, dir: dir), throwsA(isA<DioException>()));
+      expect(dir.listSync(), isEmpty);
+    });
+
     test('download berhasil bila hash cocok dan tetap jalan tanpa berkas hash', () async {
       final dir = await Directory.systemTemp.createTemp('upd');
       addTearDown(() => dir.delete(recursive: true));
