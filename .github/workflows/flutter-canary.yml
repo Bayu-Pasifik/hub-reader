@@ -1,0 +1,38 @@
+name: Flutter stable terbaru
+
+# android.yml mengunci versi Flutter. Workflow ini membangun dengan stable
+# terbaru supaya plugin yang tidak lagi didukung (mis. masih memakai Kotlin
+# Gradle Plugin) ketahuan sebelum versinya dinaikkan.
+on:
+  schedule:
+    - cron: '30 1 * * 1' # Senin 08.30 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Pasang Android NDK
+        # Sama seperti android.yml: instalasi otomatis Gradle gagal di runner.
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" > /dev/null
+
+      - run: flutter --version
+
+      - run: flutter pub get
+
+      - run: flutter build apk --debug
