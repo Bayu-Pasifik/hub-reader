@@ -561,6 +561,9 @@ const fetchFile = (url, init) =>
     .then(res => (res.ok ? res.arrayBuffer().then(buf => bytesToB64(new Uint8Array(buf))) : ''))
     .catch(() => '');
 const fetchProto = () => Promise.reject(new Error('fetchProto is not supported in hub_reader'));
+// No page-reading WebView yet: answer like upstream does outside a browser, so
+// plugins fall back to their own message instead of "is not a function".
+const fetchViaWebview = () => Promise.resolve({ ok: false, html: '' });
 const isUrlAbsolute = url => {
   if (!url) return false;
   if (url.indexOf('//') === 0) return true;
@@ -724,7 +727,7 @@ const packages = {
     decode: s => decodeURIComponent(s),
   },
   '@libs/novelStatus': { NovelStatus },
-  '@libs/fetch': { fetchApi, fetchText, fetchProto, fetchFile },
+  '@libs/fetch': { fetchApi, fetchText, fetchProto, fetchFile, fetchViaWebview },
   '@libs/isAbsoluteUrl': { isUrlAbsolute },
   '@libs/filterInputs': { FilterTypes },
   '@libs/defaultCover': { defaultCover },
