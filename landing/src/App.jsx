@@ -214,6 +214,7 @@ const howItWorks = [
 ]
 
 const updates = [
+  { v: '3.7.2', d: '20 Des 2026', text: 'Plugin novel lama dipertahankan bila pembaruannya rusak, dan verifikasi pembaruan aplikasi lebih ketat.' },
   { v: '3.7.1', d: '20 Des 2026', text: 'Sumber novel seperti WTR-LAB yang gagal dimuat kini berjalan lagi.' },
   { v: '3.7.0', d: '5 Des 2026', text: 'Pembaruan dalam aplikasi, profil baca, mode e-ink, target membaca harian, widget Pembaruan, dan geser bab untuk tandai dibaca.' },
   { v: '3.6.1', d: '5 Des 2026', text: 'Bilah pembaca novel kini benar-benar hilang di mode layar penuh.' },

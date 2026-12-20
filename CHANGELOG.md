@@ -7,6 +7,18 @@ Semua perubahan penting pada Hub Reader dicatat di sini. Format mengikuti
 
 ## [Belum dirilis]
 
+## [3.7.2] - 2026-12-20
+
+### Ditambahkan
+- Cek mingguan: fungsi modul plugin yang belum disediakan, branch plugin baru, dan build dengan Flutter stable terbaru.
+
+### Diperbaiki
+- Plugin versi lama dipertahankan bila versi baru gagal dimuat.
+- `fetchViaWebview` disediakan (membalas gagal) untuk plugin yang memanggilnya.
+- Pembaruan dalam aplikasi tidak lagi melewati cek hash saat berkas `.sha256` gagal diambil.
+- Tombol APK universal di landing page tidak muncul.
+- Status sumber novel (`health.json`) diperbarui.
+
 ## [3.7.1] - 2026-12-20
 
 ### Ditambahkan

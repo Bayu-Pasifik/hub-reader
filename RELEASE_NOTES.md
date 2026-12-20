@@ -1,8 +1,12 @@
-## Hub Reader v3.7.1
+## Hub Reader v3.7.2
 
 ### Perbaikan
-- Sumber novel yang gagal dimuat dengan pesan "Module not available in hub_reader: @libs/pluginError" (mis. WTR-LAB) kini berjalan lagi.
+- Plugin novel yang versi barunya gagal dimuat kini tetap memakai versi lama.
+- Plugin yang memanggil `fetchViaWebview` tidak lagi terkena error fungsi (membaca bab lewat halaman browser belum didukung).
+- Pembaruan dalam aplikasi dibatalkan bila berkas hash gagal diambil, bukan diteruskan tanpa verifikasi.
+- Status sumber novel diperbarui.
 
 ### Catatan
 - Pasang APK yang sesuai ABI HP (arm64-v8a untuk kebanyakan HP).
+- APK universal hanya untuk pemasangan pertama; tidak bisa menimpa APK per ABI.
 - Pasang di atas versi lama hanya bila ditandatangani dengan kunci yang sama.
