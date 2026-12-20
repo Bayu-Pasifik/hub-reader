@@ -57,7 +57,7 @@ function useLatestRelease() {
         setRelease({
           tag: data.tag_name,
           arm64: find(/arm64-v8a/),
-          universal: find(/^hub-reader-[d.]+.apk$/),
+          universal: find(/^hub-reader-[\d.]+\.apk$/),
         })
       })
       .catch(() => {})
