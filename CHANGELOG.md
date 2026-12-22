@@ -7,6 +7,12 @@ Semua perubahan penting pada Hub Reader dicatat di sini. Format mengikuti
 
 ## [Belum dirilis]
 
+## [3.7.3] - 2026-12-22
+
+### Diperbaiki
+- Cookie yang dikirim saat redirect kini tersimpan, sehingga login plugin novel (mis. link email WTR-LAB) bekerja.
+- Bab WTR-LAB gagal dibuka dengan pesan "Failed to find Encryption Key".
+
 ## [3.7.2] - 2026-12-20
 
 ### Ditambahkan
