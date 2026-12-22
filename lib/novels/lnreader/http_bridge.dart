@@ -100,7 +100,6 @@ class LnFetcher {
               receiveTimeout: const Duration(seconds: 40),
               responseType: ResponseType.bytes,
               validateStatus: (_) => true,
-              maxRedirects: 8,
             ));
 
   final Dio _dio;
@@ -114,7 +113,22 @@ class LnFetcher {
 
   static const _droppedHeaders = {'connection', 'accept-encoding', 'host', 'content-length'};
 
+  static const _redirectStatuses = {301, 302, 303, 307, 308};
+  static const _maxRedirects = 8;
+
   void abort(int id) => _cancel.remove(id)?.cancel();
+
+  /// [headers] ditambah cookie tersimpan untuk [url].
+  Map<String, Object> _withCookies(Map<String, Object> headers, Uri url) {
+    final stored = cookieHeaderFor?.call(url);
+    if (stored == null) return {...headers};
+    final own = headers.entries.where((e) => e.key.toLowerCase() == 'cookie').map((e) => e.value).firstOrNull;
+    return {
+      for (final e in headers.entries)
+        if (e.key.toLowerCase() != 'cookie') e.key: e.value,
+      'Cookie': own == null ? stored : '$stored; $own',
+    };
+  }
 
   Future<LnHttpResponse> fetch(LnHttpRequest req) async {
     final token = CancelToken();
@@ -126,13 +140,6 @@ class LnFetcher {
           if (!_droppedHeaders.contains(e.key.toLowerCase())) e.key: e.value,
       };
       if (!headers.keys.any((k) => k.toLowerCase() == 'user-agent')) headers['User-Agent'] = userAgent();
-      final stored = cookieHeaderFor?.call(uri);
-      if (stored != null) {
-        final own = headers.entries.where((e) => e.key.toLowerCase() == 'cookie').map((e) => e.value).firstOrNull;
-        headers.removeWhere((k, _) => k.toLowerCase() == 'cookie');
-        headers['Cookie'] = own == null ? stored : '$stored; $own';
-      }
-
       Object? data;
       switch (req.bodyType) {
         case 'text':
@@ -144,29 +151,55 @@ class LnFetcher {
           data = FormData()..fields.addAll([for (final f in req.bodyFields) MapEntry(f[0], f[1])]);
       }
 
-      final response = await _dio.requestUri<List<int>>(
-        uri,
-        data: data,
-        cancelToken: token,
-        options: Options(
-          method: req.method,
-          headers: headers,
-          followRedirects: req.followRedirects,
-          responseType: ResponseType.bytes,
-          validateStatus: (_) => true,
-        ),
-      );
-      final setCookie = response.headers['set-cookie'];
-      if (setCookie != null && setCookie.isNotEmpty) {
-        onSetCookie?.call(response.realUri, setCookie.map((c) => c.split(';').first).join('; '));
+      // Redirect diikuti sendiri: kalau diserahkan ke HttpClient, Set-Cookie di
+      // respons 3xx hilang. Sesi login (mis. magic link WTR-LAB) dikirim di sana.
+      var url = uri;
+      var method = req.method.toUpperCase();
+      var hops = 0;
+      late Response<List<int>> response;
+      while (true) {
+        response = await _dio.requestUri<List<int>>(
+          url,
+          data: data,
+          cancelToken: token,
+          options: Options(
+            method: method,
+            headers: _withCookies(headers, url),
+            followRedirects: false,
+            responseType: ResponseType.bytes,
+            validateStatus: (_) => true,
+          ),
+        );
+        final setCookie = response.headers['set-cookie'];
+        if (setCookie != null && setCookie.isNotEmpty) {
+          onSetCookie?.call(url, setCookie.map((c) => c.split(';').first).join('; '));
+        }
+        final status = response.statusCode ?? 0;
+        final location = response.headers.value('location');
+        if (!req.followRedirects || !_redirectStatuses.contains(status) || location == null) break;
+        if (++hops > _maxRedirects) throw const LnNetworkException('Network request failed: too many redirects');
+        final next = url.resolve(location);
+        // Sama seperti fetch browser: 303, dan POST pada 301/302, jadi GET tanpa body.
+        if ((status == 303 && method != 'HEAD') || (status < 303 && method == 'POST')) {
+          method = 'GET';
+          data = null;
+          headers.removeWhere((k, _) => k.toLowerCase() == 'content-type');
+        } else if (data is FormData) {
+          data = data.clone();
+        }
+        // Kredensial milik plugin tidak boleh ikut ke host lain.
+        if (next.host != url.host) {
+          headers.removeWhere((k, _) => const {'cookie', 'authorization'}.contains(k.toLowerCase()));
+        }
+        url = next;
       }
       return LnHttpResponse(
         status: response.statusCode ?? 0,
         statusText: response.statusMessage ?? '',
-        url: response.realUri.toString(),
-        redirected: response.redirects.isNotEmpty,
+        url: url.toString(),
+        redirected: hops > 0,
         headers: {for (final e in response.headers.map.entries) e.key: e.value.join(', ')},
-        bytes: Uint8List.fromList(response.data ?? const []),
+        bytes: exposeWtrLabKey(url, Uint8List.fromList(response.data ?? const [])),
       );
     } on DioException catch (e) {
       throw LnNetworkException(switch (e.type) {
@@ -181,6 +214,19 @@ class LnFetcher {
       _cancel.remove(req.id);
     }
   }
+}
+
+final _wtrLabKey = RegExp(r'\.encode\("([A-Za-z0-9]{32,})"\.slice\(0,32\)\)');
+
+/// Plugin WTR-LAB mencari kunci AES di script situs lewat penanda
+/// `TextEncoder().encode("`, sedangkan situsnya kini menulis
+/// `x.encode("<kunci>".slice(0,32))`. Penanda lama ditambahkan sebagai komentar
+/// supaya plugin upstream tetap menemukannya. Hapus bila plugin sudah diperbarui.
+Uint8List exposeWtrLabKey(Uri url, Uint8List bytes) {
+  if (url.host != 'wtr-lab.com' || !url.path.endsWith('.js')) return bytes;
+  final key = _wtrLabKey.firstMatch(latin1.decode(bytes))?.group(1);
+  if (key == null) return bytes;
+  return Uint8List.fromList([...bytes, ...latin1.encode('\n//TextEncoder().encode("${key.substring(0, 32)}")')]);
 }
 
 const _brokenCharsets = {'euc-kr', 'euckr', 'ks_c_5601-1987', 'cp949', 'windows-949'};
